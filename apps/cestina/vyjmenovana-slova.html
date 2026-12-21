@@ -20,7 +20,14 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
     }
 
     .consonant-panel {
@@ -34,7 +41,24 @@
       gap: 0.3rem;
     }
 
-    .cons-btn {
+    .length-panel {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.3rem 0.45rem;
+      gap: 0.3rem;
+    }
+
+    .length-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 0.3rem;
+    }
+
+    .cons-btn, .len-btn {
       background: var(--bg);
       border: 1px solid var(--border);
       padding: 0.38rem 0.72rem;
@@ -46,12 +70,12 @@
       transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
     }
 
-    .cons-btn:hover {
+    .cons-btn:hover, .len-btn:hover {
       border-color: var(--primary);
       color: var(--text);
     }
 
-    .cons-btn.active {
+    .cons-btn.active, .len-btn.active {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
@@ -62,12 +86,6 @@
       height: 1.4rem;
       background: var(--border);
       margin: 0 0.15rem;
-    }
-
-    .cons-meta {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 1rem;
     }
 
     .session-stats {
@@ -93,17 +111,22 @@
       border-radius: var(--radius);
       padding: 2rem 1.5rem;
       box-shadow: var(--shadow);
-      max-width: 44rem;
+      max-width: 46rem;
       margin: 0 auto 1.5rem;
       text-align: center;
     }
 
     .exercise-meta {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .progress-text {
       font-size: 0.85rem;
       font-weight: 600;
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      color: var(--text-muted);
       margin-bottom: 0.75rem;
     }
 
@@ -190,21 +213,6 @@
       flex-wrap: wrap;
     }
 
-    .hint-box {
-      margin-top: 1rem;
-      padding: 0.75rem 1rem;
-      border-radius: 0.55rem;
-      background: var(--primary-soft);
-      color: var(--text);
-      font-size: 0.9rem;
-      display: none;
-      text-align: left;
-    }
-
-    .hint-box.show {
-      display: block;
-    }
-
     .feedback {
       margin-top: 1.25rem;
       padding: 0.9rem 1rem;
@@ -236,6 +244,60 @@
       font-size: 0.8rem;
       color: var(--text-muted);
     }
+
+    .summary-box {
+      display: none;
+      text-align: left;
+    }
+
+    .summary-box.show {
+      display: block;
+    }
+
+    .summary-header {
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .summary-score {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0.35rem 0;
+    }
+
+    .summary-list {
+      border-top: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .summary-badge {
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .summary-badge.ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .summary-badge.err {
+      background: var(--error-bg);
+      color: var(--error);
+    }
   </style>
 </head>
 <body>
@@ -244,23 +306,31 @@
       <a href="../../index.html" class="brand">← Zpět na portál</a>
       <h1 class="app-title">📖 Vyjmenovaná slova</h1>
     </div>
-    <div class="header-controls">
-    </div>
+    <div class="header-controls"></div>
   </header>
 
   <main class="container">
     <div class="app-toolbar">
-      <div class="consonant-panel" role="group" aria-label="Výběr souhlásek k procvičování">
-        <button type="button" class="cons-btn active" id="selectAllBtn" data-action="all">Vše</button>
-        <span class="cons-divider" aria-hidden="true"></span>
-        <button type="button" class="cons-btn active" data-cons="B" aria-pressed="true">B</button>
-        <button type="button" class="cons-btn active" data-cons="L" aria-pressed="true">L</button>
-        <button type="button" class="cons-btn active" data-cons="M" aria-pressed="true">M</button>
-        <button type="button" class="cons-btn active" data-cons="P" aria-pressed="true">P</button>
-        <button type="button" class="cons-btn active" data-cons="S" aria-pressed="true">S</button>
-        <button type="button" class="cons-btn active" data-cons="V" aria-pressed="true">V</button>
-        <button type="button" class="cons-btn active" data-cons="Z" aria-pressed="true">Z</button>
+      <div class="toolbar-left">
+        <div class="consonant-panel" role="group" aria-label="Výběr souhlásek k procvičování">
+          <button type="button" class="cons-btn active" id="selectAllBtn" data-action="all">Vybrat vše</button>
+          <span class="cons-divider" aria-hidden="true"></span>
+          <button type="button" class="cons-btn active" data-cons="B" aria-pressed="true">B</button>
+          <button type="button" class="cons-btn active" data-cons="L" aria-pressed="true">L</button>
+          <button type="button" class="cons-btn active" data-cons="M" aria-pressed="true">M</button>
+          <button type="button" class="cons-btn active" data-cons="P" aria-pressed="true">P</button>
+          <button type="button" class="cons-btn active" data-cons="S" aria-pressed="true">S</button>
+          <button type="button" class="cons-btn active" data-cons="V" aria-pressed="true">V</button>
+          <button type="button" class="cons-btn active" data-cons="Z" aria-pressed="true">Z</button>
+        </div>
+
+        <div class="length-panel" role="group" aria-label="Délka cvičení">
+          <span class="length-label">Délka:</span>
+          <button type="button" class="len-btn active" data-len="5">5 slov</button>
+          <button type="button" class="len-btn" data-len="10">10 slov</button>
+        </div>
       </div>
+
       <div class="session-stats">
         <span class="session-pill">Správně: <strong id="okCount">0</strong></span>
         <span class="session-pill">Chyby: <strong id="errCount">0</strong></span>
@@ -269,31 +339,45 @@
     </div>
 
     <section class="exercise-card">
-      <div class="exercise-meta" id="exerciseMeta">Vyjmenovaná slova • Vyber i / y</div>
-      <div class="word-prompt" id="wordPrompt"></div>
-      <div class="context-sentence" id="contextSentence"></div>
+      <div id="activeExercise">
+        <div class="exercise-meta" id="exerciseMeta">B, L, M, P, S, V, Z</div>
+        <div class="progress-text" id="progressText">Slovo 1 / 5</div>
+        <div class="word-prompt" id="wordPrompt"></div>
+        <div class="context-sentence" id="contextSentence"></div>
 
-      <div class="choice-row" id="choiceRow">
-        <button type="button" class="choice-btn" data-val="i">i</button>
-        <button type="button" class="choice-btn" data-val="y">y</button>
-        <button type="button" class="choice-btn" data-val="í">í</button>
-        <button type="button" class="choice-btn" data-val="ý">ý</button>
+        <div class="choice-row" id="choiceRow">
+          <button type="button" class="choice-btn" data-val="i">i</button>
+          <button type="button" class="choice-btn" data-val="y">y</button>
+          <button type="button" class="choice-btn" data-val="í">í</button>
+          <button type="button" class="choice-btn" data-val="ý">ý</button>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="nextBtn">Další slovo</button>
+        </div>
+
+        <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+        <div class="kb-tip">Tip: Můžeš používat i klávesy <strong>I</strong>, <strong>Y</strong>, <strong>Í</strong>, <strong>Ý</strong> a <strong>Enter</strong> pro další slovo.</div>
       </div>
 
-      <div class="actions">
-        <button type="button" class="btn btn-secondary" id="hintBtn">Nápověda</button>
-        <button type="button" class="btn btn-primary" id="nextBtn">Další slovo</button>
+      <div class="summary-box" id="summaryBox">
+        <div class="summary-header">
+          <div class="exercise-meta" id="summaryLetters">B, L, M, P, S, V, Z</div>
+          <h2>Vyhodnocení cvičení</h2>
+          <div class="summary-score" id="summaryScore">0 / 5 (0 %)</div>
+          <p id="summaryVerdict" style="color:var(--text-muted);"></p>
+        </div>
+        <div class="summary-list" id="summaryList"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="restartBtn">Spustit znovu</button>
+        </div>
       </div>
-
-      <div class="hint-box" id="hintBox"></div>
-      <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
-      <div class="kb-tip">Tip: Můžeš používat i klávesy <strong>I</strong>, <strong>Y</strong> a <strong>Enter</strong> pro další slovo.</div>
     </section>
   </main>
 
   <footer class="footer">
     <div>
-      <span id="vyjmVersion">v1.4.0</span> •
+      <span id="vyjmVersion">v1.5.0</span> •
       <a id="vyjmChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>
@@ -400,29 +484,50 @@
 
       const state = {
         selectedCons: new Set(ALL_CONSONANTS),
-        current: null,
+        sessionLength: 5,
+        queue: [],
+        index: 0,
+        results: [],
         answered: false,
+        finished: false,
         ok: 0,
         err: 0,
         streak: 0
       };
 
-      const getPool = () => WORDS.filter(w => state.selectedCons.has(w.cons));
+      const shuffle = (arr) => {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
 
-      const syncConsButtons = () => {
+      const getSelectedLabel = () => {
+        const list = ALL_CONSONANTS.filter(c => state.selectedCons.has(c));
+        return list.length ? list.join(', ') : 'Žádné písmeno';
+      };
+
+      const syncControls = () => {
         const allSelected = ALL_CONSONANTS.every(c => state.selectedCons.has(c));
         const allBtn = document.getElementById('selectAllBtn');
-        if (allBtn) {
-          allBtn.classList.toggle('active', allSelected);
-          allBtn.setAttribute('aria-pressed', String(allSelected));
-        }
+        allBtn.classList.toggle('active', allSelected);
+        allBtn.setAttribute('aria-pressed', String(allSelected));
 
         document.querySelectorAll('.cons-btn[data-cons]').forEach(btn => {
-          const c = btn.dataset.cons;
-          const active = state.selectedCons.has(c);
+          const active = state.selectedCons.has(btn.dataset.cons);
           btn.classList.toggle('active', active);
           btn.setAttribute('aria-pressed', String(active));
         });
+
+        document.querySelectorAll('.len-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.len) === state.sessionLength);
+        });
+
+        const label = getSelectedLabel();
+        document.getElementById('exerciseMeta').textContent = label;
+        document.getElementById('summaryLetters').textContent = label;
       };
 
       const renderWordHtml = (item, filled = null, status = '') => {
@@ -438,10 +543,9 @@
       };
 
       const clearFeedback = () => {
-        document.getElementById('feedbackBox').className = 'feedback';
-        document.getElementById('feedbackBox').textContent = '';
-        document.getElementById('hintBox').className = 'hint-box';
-        document.getElementById('hintBox').textContent = '';
+        const fb = document.getElementById('feedbackBox');
+        fb.className = 'feedback';
+        fb.textContent = '';
       };
 
       const resetButtons = () => {
@@ -451,55 +555,112 @@
         });
       };
 
-      const nextWord = () => {
+      const renderCurrentQuestion = () => {
         clearFeedback();
         resetButtons();
         state.answered = false;
-        const pool = getPool();
+        state.finished = false;
 
+        document.getElementById('activeExercise').style.display = 'block';
+        document.getElementById('summaryBox').classList.remove('show');
+
+        const pool = WORDS.filter(w => state.selectedCons.has(w.cons));
         if (!pool.length) {
-          state.current = null;
-          document.getElementById('exerciseMeta').textContent = 'Vyber alespoň jedno písmeno';
+          document.getElementById('progressText').textContent = 'Vyber alespoň jedno písmeno';
           document.getElementById('wordPrompt').textContent = '—';
-          document.getElementById('contextSentence').textContent = 'Kliknutím na B, L, M, P, S, V nebo Z zvol písmena k procvičování (nebo klikni na Vše).';
+          document.getElementById('contextSentence').textContent = 'Kliknutím na B, L, M, P, S, V nebo Z zvol písmena k procvičování (nebo klikni na Vybrat vše).';
           document.querySelectorAll('.choice-btn').forEach(btn => { btn.disabled = true; });
+          document.getElementById('nextBtn').disabled = true;
           return;
         }
 
-        const prev = state.current;
-        let pick = pool[Math.floor(Math.random() * pool.length)];
-        if (pool.length > 1 && prev && pick === prev) {
-          pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+        const item = state.queue[state.index];
+        document.getElementById('progressText').textContent = `Slovo ${state.index + 1} / ${state.queue.length}`;
+        document.getElementById('wordPrompt').innerHTML = renderWordHtml(item);
+        document.getElementById('contextSentence').textContent = item.sentence;
+        document.getElementById('nextBtn').disabled = true;
+        document.getElementById('nextBtn').textContent = state.index === state.queue.length - 1 ? 'Vyhodnotit' : 'Další slovo';
+      };
+
+      const startSession = () => {
+        syncControls();
+        const pool = WORDS.filter(w => state.selectedCons.has(w.cons));
+        state.index = 0;
+        state.results = [];
+        state.answered = false;
+        state.finished = false;
+
+        if (!pool.length) {
+          state.queue = [];
+          renderCurrentQuestion();
+          return;
         }
-        state.current = pick;
-        const activeList = ALL_CONSONANTS.filter(c => state.selectedCons.has(c)).join(', ');
-        document.getElementById('exerciseMeta').textContent = `Vyjmenovaná slova po ${pick.cons} • Zvoleno: ${activeList} (${pool.length} (slov))`;
-        document.getElementById('wordPrompt').innerHTML = renderWordHtml(pick);
-        document.getElementById('contextSentence').textContent = pick.sentence;
+
+        const shuffled = shuffle(pool);
+        const queue = [];
+        while (queue.length < state.sessionLength) {
+          const batch = shuffle(pool);
+          for (const w of batch) {
+            if (queue.length < state.sessionLength) queue.push(w);
+          }
+        }
+        state.queue = queue;
+        renderCurrentQuestion();
+      };
+
+      const showSummary = () => {
+        state.finished = true;
+        document.getElementById('activeExercise').style.display = 'none';
+        const box = document.getElementById('summaryBox');
+        box.classList.add('show');
+
+        const total = state.results.length;
+        const correctCount = state.results.filter(r => r.isCorrect).length;
+        const pct = total ? Math.round((correctCount / total) * 100) : 0;
+
+        document.getElementById('summaryScore').textContent = `${correctCount} / ${total} (${pct} %)`;
+        let verdict = 'Ještě to chce potrénovat – zkus cvičení zopakovat.';
+        if (pct === 100) verdict = 'Výborně! Všechna slova máš bez jediné chyby.';
+        else if (pct >= 80) verdict = 'Skvělá práce! Většinu slov už máš jistou.';
+        else if (pct >= 50) verdict = 'Dobrý základ, mrkni na slova označená jako Chyba.';
+        document.getElementById('summaryVerdict').textContent = verdict;
+
+        document.getElementById('summaryList').innerHTML = state.results.map((r, i) => {
+          const full = `${r.item.before}${r.item.ans}${r.item.after}`;
+          const chosen = `${r.item.before}${r.chosen}${r.item.after}`;
+          return `
+            <div class="summary-item">
+              <div>
+                <strong>${i + 1}. ${full}</strong>
+                <span style="color:var(--text-muted);font-size:0.85rem;">(${r.item.cons})</span>
+                ${!r.isCorrect ? `<div style="color:var(--error);font-size:0.82rem;">Tvoje volba: ${chosen}</div>` : ''}
+              </div>
+              <span class="summary-badge ${r.isCorrect ? 'ok' : 'err'}">${r.isCorrect ? 'Správně' : 'Chyba'}</span>
+            </div>
+          `;
+        }).join('');
       };
 
       const checkChoice = (val) => {
-        if (state.answered || !state.current) return;
+        if (state.answered || state.finished || !state.queue.length) return;
         state.answered = true;
 
-        const isCorrect = val === state.current.ans;
+        const item = state.queue[state.index];
+        const isCorrect = val === item.ans;
+        const fullWord = `${item.before}${item.ans}${item.after}`;
         const fb = document.getElementById('feedbackBox');
-        const fullWord = `${state.current.before}${state.current.ans}${state.current.after}`;
 
         document.querySelectorAll('.choice-btn').forEach(btn => {
           btn.disabled = true;
-          if (btn.dataset.val === state.current.ans) {
+          if (btn.dataset.val === item.ans) {
             btn.classList.add('correct');
           } else if (btn.dataset.val === val && !isCorrect) {
             btn.classList.add('wrong');
           }
         });
 
-        document.getElementById('wordPrompt').innerHTML = renderWordHtml(
-          state.current,
-          state.current.ans,
-          isCorrect ? 'ok' : 'err'
-        );
+        document.getElementById('wordPrompt').innerHTML = renderWordHtml(item, item.ans, isCorrect ? 'ok' : 'err');
+        state.results.push({ item, chosen: val, isCorrect });
 
         if (isCorrect) {
           state.ok += 1;
@@ -512,36 +673,42 @@
           state.streak = 0;
           PortalCore.recordResult(APP_ID, false);
           fb.className = 'feedback show err';
-          fb.textContent = `Chyba. Správně se píše „${fullWord}“. ${state.current.hint}`;
+          fb.textContent = `Chyba. Správně se píše „${fullWord}“. ${item.hint}`;
         }
 
         updateSessionUi();
+        document.getElementById('nextBtn').disabled = false;
       };
 
-      const showHint = () => {
-        if (!state.current) return;
-        const box = document.getElementById('hintBox');
-        box.textContent = state.current.hint;
-        box.classList.add('show');
+      const handleNext = () => {
+        if (!state.answered || state.finished) return;
+        if (state.index + 1 < state.queue.length) {
+          state.index += 1;
+          renderCurrentQuestion();
+        } else {
+          showSummary();
+        }
       };
 
       document.getElementById('selectAllBtn').addEventListener('click', () => {
         const allSelected = ALL_CONSONANTS.every(c => state.selectedCons.has(c));
         state.selectedCons = allSelected ? new Set() : new Set(ALL_CONSONANTS);
-        syncConsButtons();
-        nextWord();
+        startSession();
       });
 
       document.querySelectorAll('.cons-btn[data-cons]').forEach(btn => {
         btn.addEventListener('click', () => {
           const c = btn.dataset.cons;
-          if (state.selectedCons.has(c)) {
-            state.selectedCons.delete(c);
-          } else {
-            state.selectedCons.add(c);
-          }
-          syncConsButtons();
-          nextWord();
+          if (state.selectedCons.has(c)) state.selectedCons.delete(c);
+          else state.selectedCons.add(c);
+          startSession();
+        });
+      });
+
+      document.querySelectorAll('.len-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sessionLength = Number(btn.dataset.len);
+          startSession();
         });
       });
 
@@ -549,13 +716,14 @@
         btn.addEventListener('click', () => checkChoice(btn.dataset.val));
       });
 
-      document.getElementById('hintBtn').addEventListener('click', showHint);
-      document.getElementById('nextBtn').addEventListener('click', nextWord);
+      document.getElementById('nextBtn').addEventListener('click', handleNext);
+      document.getElementById('restartBtn').addEventListener('click', startSession);
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && state.answered) {
-          nextWord();
-        } else if (!state.answered) {
+        if (e.key === 'Enter') {
+          if (state.finished) startSession();
+          else if (state.answered) handleNext();
+        } else if (!state.answered && !state.finished) {
           const k = e.key.toLowerCase();
           if (k === 'i' || k === 'y' || k === 'í' || k === 'ý') {
             checkChoice(k);
@@ -563,8 +731,17 @@
         }
       });
 
-
       const PAGE_CHANGELOG = [
+        {
+          version: 'v1.5.0',
+          date: '2026-12-21',
+          changes: [
+            'Tlačítko „Vše“ přejmenováno na „Vybrat vše“.',
+            'Přidána volba délky cvičení (5 nebo 10 slov) a závěrečné vyhodnocení.',
+            'Odstraněno tlačítko Nápověda.',
+            'V nadpisu se zobrazují pouze vybraná písmena (bez závorek a počtu slov).'
+          ]
+        },
         {
           version: 'v1.4.0',
           date: '2026-12-21',
@@ -599,9 +776,8 @@
       document.getElementById('vyjmChangelogLink').addEventListener('click', () => PortalCore.openChangelog(PAGE_CHANGELOG));
 
       document.addEventListener('DOMContentLoaded', () => {
-        syncConsButtons();
         updateSessionUi();
-        nextWord();
+        startSession();
       });
     })();
   </script>
