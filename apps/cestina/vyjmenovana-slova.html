@@ -245,11 +245,6 @@
       <h1 class="app-title">📖 Vyjmenovaná slova</h1>
     </div>
     <div class="header-controls">
-      <div class="scale-control" aria-label="Velikost písma">
-        <button type="button" onclick="PortalCore.changeScale(-5)">A-</button>
-        <span id="scaleValue">100 %</span>
-        <button type="button" onclick="PortalCore.changeScale(5)">A+</button>
-      </div>
     </div>
   </header>
 
@@ -298,8 +293,8 @@
 
   <footer class="footer">
     <div>
-      <span id="appVersion">v1.0.0</span> •
-      <a onclick="PortalCore.openChangelog()">Changelog</a>
+      <span id="vyjmVersion">v1.4.0</span> •
+      <a id="vyjmChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>
   </footer>
@@ -478,7 +473,7 @@
         }
         state.current = pick;
         const activeList = ALL_CONSONANTS.filter(c => state.selectedCons.has(c)).join(', ');
-        document.getElementById('exerciseMeta').textContent = `Vyjmenovaná slova po ${pick.cons} • Zvoleno: ${activeList} (${pool.length} slov)`;
+        document.getElementById('exerciseMeta').textContent = `Vyjmenovaná slova po ${pick.cons} • Zvoleno: ${activeList} (${pool.length} (slov))`;
         document.getElementById('wordPrompt').innerHTML = renderWordHtml(pick);
         document.getElementById('contextSentence').textContent = pick.sentence;
       };
@@ -567,6 +562,41 @@
           }
         }
       });
+
+
+      const PAGE_CHANGELOG = [
+        {
+          version: 'v1.4.0',
+          date: '2026-12-21',
+          changes: [
+            'Přidán vlastní changelog podstránky Vyjmenovaná slova.',
+            'Úprava formátu počtu slov v informačním řádku.'
+          ]
+        },
+        {
+          version: 'v1.3.0',
+          date: '2026-12-21',
+          changes: [
+            'Odstraněno ovládání velikosti písma z hlavičky podstránky.'
+          ]
+        },
+        {
+          version: 'v1.2.0',
+          date: '2026-12-21',
+          changes: [
+            'Vícenásobný výběr souhlásek (B, L, M, P, S, V, Z) a tlačítko Vše.'
+          ]
+        },
+        {
+          version: 'v1.1.0',
+          date: '2026-12-21',
+          changes: [
+            'Výrazný nadpis v hlavičce a rozšíření slovní zásoby na 79 ověřených položek s nápovědami.'
+          ]
+        }
+      ];
+      document.getElementById('vyjmVersion').textContent = PAGE_CHANGELOG[0].version;
+      document.getElementById('vyjmChangelogLink').addEventListener('click', () => PortalCore.openChangelog(PAGE_CHANGELOG));
 
       document.addEventListener('DOMContentLoaded', () => {
         syncConsButtons();

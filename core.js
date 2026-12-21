@@ -100,10 +100,11 @@ const PortalCore = (() => {
     if (verEl) verEl.textContent = CHANGELOG[0].version;
   };
 
-  const openChangelog = () => {
+  const openChangelog = (customChangelog = null) => {
     const list = document.getElementById('changelogList');
     if (!list) return;
-    list.innerHTML = CHANGELOG.map(item => `
+    const entries = Array.isArray(customChangelog) && customChangelog.length ? customChangelog : CHANGELOG;
+    list.innerHTML = entries.map(item => `
       <div class="changelog-item">
         <strong>${item.version}</strong> <span style="color:var(--text-muted);font-size:0.85rem;">(${item.date})</span>
         <ul style="margin:0.4rem 0 0 1.2rem;font-size:0.9rem;">
