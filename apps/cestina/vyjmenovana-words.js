@@ -38,7 +38,6 @@
     { cons: 'L', before: 'l', after: 'tko', ans: 'ý', sentence: 'Po běhu mě bolí l_tko.', hint: 'Vyjmenované slovo „lýtko“.' },
     { cons: 'L', before: 'pl', after: 'tvat', ans: 'ý', sentence: 'Neměli bychom pl_tvat vodou.', hint: 'Vyjmenované slovo „plýtvat“.' },
     { cons: 'L', before: 'vzl', after: 'kat', ans: 'y', sentence: 'Malé dítě začalo tiše vzl_kat.', hint: 'Vyjmenované slovo „vzlykat“.' },
-    { cons: 'L', before: 'pol', after: 'knout', ans: 'y', sentence: 'Musel jsem rychle pol_knout sousto.', hint: 'Vyjmenované slovo „polykat“.' },
     { cons: 'L', before: 'l', after: 'pa', ans: 'í', sentence: 'U cesty kvete voňavá l_pa.', hint: 'Není vyjmenované slovo: „lípa“.' },
     { cons: 'L', before: 'l', after: 'st', ans: 'i', sentence: 'Na zem spadl žlutý l_st.', hint: 'Není vyjmenované slovo: „list“.' },
     { cons: 'L', before: 'l', after: 'žička', ans: 'i', sentence: 'Na stole leží l_žička.', hint: 'Není vyjmenované slovo: „lžička“.' },
