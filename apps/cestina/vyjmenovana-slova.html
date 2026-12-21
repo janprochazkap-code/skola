@@ -341,7 +341,7 @@
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0.4rem;">
         <div class="session-stats">
           <span class="session-pill">Správně: <strong id="okCount">0</strong></span>
           <span class="session-pill">Chyby: <strong id="errCount">0</strong></span>
@@ -390,7 +390,7 @@
 
   <footer class="footer">
     <div>
-      <span id="vyjmVersion">v1.9.2</span> •
+      <span id="vyjmVersion">v1.9.5</span> •
       <a id="vyjmChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>
@@ -439,7 +439,6 @@
         { cons: 'B', before: 'b', after: 'č', ans: 'í', sentence: 'Kočí má kožený _č.', hint: 'Není vyjmenované slovo: „bič“.' },
         { cons: 'B', before: 'b', after: 'dlo', ans: 'i', sentence: 'Kanárci sedí na _dle.', hint: 'Není vyjmenované slovo: „bidlo“.' },
         { cons: 'B', before: 'b', after: 'zón', ans: 'i', sentence: 'V rezervaci žije _zón.', hint: 'Není vyjmenované slovo: „bizon“.' },
-        { cons: 'B', before: 'b', after: 'ciklista', ans: 'i', sentence: 'Po cyklostezce jel _ciklista.', hint: 'Není vyjmenované slovo: „bicikl“.' },
         { cons: 'B', before: 'nab', after: 'jet', ans: 'í', sentence: 'Potřebuji si nab_jet telefon.', hint: 'Není vyjmenované slovo: „nabíjet“.' },
         { cons: 'B', before: 'rozb', after: 't', ans: 'í', sentence: 'Dej pozor, ať ten hrnek nerozb_ješ.', hint: 'Není vyjmenované slovo: „rozbít“.' },
         { cons: 'L', before: 'sl', after: 'šet', ans: 'y', sentence: 'V dálce je sl_šet zpěv ptáků.', hint: 'Vyjmenované slovo „slyšet“.' },
@@ -529,7 +528,6 @@
         { cons: 'P', before: 'p', after: 'seň', ans: 'í', sentence: 'Sbor zazpíval krásnou p_seň.', hint: 'Není vyjmenované slovo: „píseň“.' },
         { cons: 'P', before: 'p', after: 'lulka', ans: 'i', sentence: 'V lékárně koupíš p_lulky.', hint: 'Není vyjmenované slovo: „pilulka“.' },
         { cons: 'P', before: 'p', after: 'kník', ans: 'i', sentence: 'V lese roste p_kník.', hint: 'Není vyjmenované slovo: „piknik“.' },
-        { cons: 'P', before: 'p', after: 'lát', ans: 'i', sentence: 'Na hřišti je p_lát.', hint: 'Není vyjmenované slovo: „pilát“.' },
         { cons: 'P', before: 'p', after: 'sát', ans: 'í', sentence: 'Naučili jsme se už p_sat.', hint: 'Není vyjmenované slovo: „psát / písat“ – zde „psaní“ / „písař“.' },
         { cons: 'P', before: 'p', after: 'sař', ans: 'í', sentence: 'Ve středověku pracoval p_sař.', hint: 'Není vyjmenované slovo: „písař“.' },
         { cons: 'S', before: 's', after: 'n', ans: 'y', sentence: 'Už se nám narodil s_n.', hint: 'Vyjmenované slovo „syn“.' },
@@ -559,8 +557,7 @@
         { cons: 'S', before: 's', after: 'tko', ans: 'í', sentence: 'Na mouku použijeme jemné s_tko.', hint: 'Není vyjmenované slovo: „sítko“.' },
         { cons: 'S', before: 's', after: 'ť', ans: 'í', sentence: 'Rybář roztáhl s_ť.', hint: 'Není vyjmenované slovo: „síť“.' },
         { cons: 'S', before: 's', after: 'rka', ans: 'i', sentence: 'V krabičce jsou s_rky.', hint: 'Není vyjmenované slovo: „sirka“.' },
-        { cons: 'S', before: 's', after: 'lvestr', ans: 'i', sentence: 'Silvestr slavíme 31. prosince.', hint: 'Není vyjmenované slovo: „Silvestr“.' },
-        { cons: 'S', before: 's', after: 'gál', ans: 'i', sentence: 'Na stůl postavil s_gál.', hint: 'Není vyjmenované slovo: „sigál“.' },
+        { cons: 'S', before: 's', after: 'lvestr', ans: 'i', sentence: 's_lvestr slavíme 31. prosince.', hint: 'Není vyjmenované slovo: „Silvestr“.' },
         { cons: 'S', before: 's', after: 'tuace', ans: 'i', sentence: 'Zvládli jsme náročnou s_tuaci.', hint: 'Není vyjmenované slovo: „situace“.' },
         { cons: 'V', before: 'v', after: 'dra', ans: 'y', sentence: 'U řeky žije chráněná v_dra.', hint: 'Vyjmenované slovo „vydra“.' },
         { cons: 'V', before: 'v', after: 'r', ans: 'ý', sentence: 'V noci houká velký v_r.', hint: 'Vyjmenované slovo „výr“.' },
@@ -620,14 +617,13 @@
         { cons: 'Z', before: 'z', after: 'traší', ans: 'í', sentence: 'V novinách je z_traší vydání.', hint: 'Není vyjmenované slovo: „zítřejší“.' },
         { cons: 'Z', before: 'z', after: 'lat', ans: 'í', sentence: 'Nechci se z_lat v práci.', hint: 'Není vyjmenované slovo: „zílat“.' },
         { cons: 'Z', before: 'z', after: 'trašek', ans: 'í', sentence: 'Z_trašek bude slunečný.', hint: 'Není vyjmenované slovo: „zítřejší“.' },
-        { cons: 'Z', before: 'z', after: 'mřík', ans: 'í', sentence: 'V zimě nosím teplý z_mřík.', hint: 'Není vyjmenované slovo: „zimřík“.' },
         { cons: 'B', before: 'neb', after: 't', ans: 'ý', sentence: 'V tom filmu neb_lo nic zajímavého.', hint: 'Zápor od „být“ (nebýt).' },
         { cons: 'B', before: 'b', after: 'vávalo', ans: 'ý', sentence: 'Kdysi se tu _vávalo rušno.', hint: 'Odvozenina od „být“ (bývat).' },
         { cons: 'B', before: 'b', after: 'tostný', ans: 'y', sentence: 'To je _tostná otázka.', hint: 'Odvozenina od „být“ (bytost).' },
         { cons: 'B', before: 'přib', after: 'vat', ans: 'ý', sentence: 'Vody v řece začalo přib_vat.', hint: 'Chyták: „přibývat“ (růst) × „přibíjet“ (hřebíkem).' },
         { cons: 'B', before: 'nab', after: 't', ans: 'í', sentence: 'Potřebuji nab_t baterii.', hint: 'Chyták: „nabít“ (energii) × „nabýt“ (získat majetek).' },
         { cons: 'B', before: 'rozb', after: 'tý', ans: 'í', sentence: 'Hrnek byl rozb_tý na kousky.', hint: 'Chyták: „rozbitý“ (od bít) × „být“.' },
-        { cons: 'B', before: 'b', after: 'valý', ans: 'ý', sentence: 'Navštívili jsme _valý zámek.', hint: 'Odvozenina od „být“ (bývalý).' },
+        { cons: 'B', before: 'b', after: 'valý', ans: 'ý', sentence: 'Navštívili jsme b_valý zámek.', hint: 'Odvozenina od vyjmenovaného slova „být“ (bývalý).' },
         { cons: 'B', before: 'b', after: 'dlený', ans: 'y', sentence: 'Dům je dobře _dlený.', hint: 'Odvozenina od „bydlet“.' },
         { cons: 'L', before: 'usl', after: 'šet', ans: 'y', sentence: 'Z dálky bylo usl_šet houkání.', hint: 'Odvozenina od „slyšet“.' },
         { cons: 'L', before: 'vyml', after: 't', ans: 'ý', sentence: 'V mlýně dokázali vyml_t mouku.', hint: 'Chyták: „vymýt“ (vodou) × „vymlet“ (v mlýně).' },
@@ -648,11 +644,7 @@
         { cons: 'P', before: 'py', after: 'tlář', ans: 'y', sentence: 'Pytlář nastražil past.', hint: 'Odvozenina od „pytel“.' },
         { cons: 'P', before: 'třp', after: 'tění', ans: 'y', sentence: 'Třp_tění hvězd bylo kouzelné.', hint: 'Odvozenina od „třpytit se“.' },
         { cons: 'P', before: 'op', after: 'lový', ans: 'y', sentence: 'Včely sbíraly op_lový květ.', hint: 'Odvozenina od „pyl“.' },
-        { cons: 'P', before: 'p', after: 'štět', ans: 'í', sentence: 'Konvice začala p_štět.', hint: 'Chyták: „píšťět / pískat“ – zde „pískat“.' },
-        { cons: 'P', before: 'p', after: 'sátko', ans: 'í', sentence: 'V penálu mám p_sátko.', hint: 'Chyták: „psátko / písmo“ – zde „písmeno“.' },
         { cons: 'P', before: 'p', after: 'lka', ans: 'í', sentence: 'Na střeše ležela p_lka.', hint: 'Chyták: „pilka“ (nástroj) × „pyl“.' },
-        { cons: 'P', before: 'p', after: 'chnout', ans: 'í', sentence: 'V kuchyni to příjemně p_chne.', hint: 'Chyták: „píchnout / vonět“ – zde „píchnout“.' },
-        { cons: 'S', before: 's', after: 'tý', ans: 'í', sentence: 'S_tý koberec tlumí kroky.', hint: 'Chyták: „sítý“ (od sít) × „sytý“ (najezený).' },
         { cons: 'S', before: 'sy', after: 'novský', ans: 'y', sentence: 'To je sy_novský pokoj.', hint: 'Odvozenina od „syn“.' },
         { cons: 'S', before: 's', after: 'rovka', ans: 'ý', sentence: 'V obchodě prodávají s_rovku.', hint: 'Odvozenina od „sýr“.' },
         { cons: 'S', before: 'vys', after: 'chání', ans: 'y', sentence: 'Vys_chání půdy trápí zahrádkáře.', hint: 'Odvozenina od „usychat“.' },
@@ -931,6 +923,27 @@
       });
 
       const PAGE_CHANGELOG = [
+        {
+          version: 'v1.9.5',
+          date: '2026-12-21',
+          changes: [
+            'Odstraněna nevhodná a nesmyslná slovní spojení (např. koberec tlumí kroky, sigál, zimřík, pilát, lištivý leták a nesouladné nápovědy).'
+          ]
+        },
+        {
+          version: 'v1.9.4',
+          date: '2026-12-21',
+          changes: [
+            'Ukazatele Správně, Chyby, Série a přehled počtu slov zarovnány vlevo.'
+          ]
+        },
+        {
+          version: 'v1.9.3',
+          date: '2026-12-21',
+          changes: [
+            'Opraven chybějící podtržítko ve větě u položky b_valý (bývalý zámek) a dalších vět bez mezery.'
+          ]
+        },
         {
           version: 'v1.9.2',
           date: '2026-12-21',
