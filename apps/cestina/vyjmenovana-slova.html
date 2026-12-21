@@ -105,6 +105,16 @@
       color: var(--text);
     }
 
+    .db-count-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.18rem 0.55rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
     .exercise-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -331,10 +341,13 @@
         </div>
       </div>
 
-      <div class="session-stats">
-        <span class="session-pill">Správně: <strong id="okCount">0</strong></span>
-        <span class="session-pill">Chyby: <strong id="errCount">0</strong></span>
-        <span class="session-pill">Série: <strong id="streakCount">0</strong></span>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;">
+        <div class="session-stats">
+          <span class="session-pill">Správně: <strong id="okCount">0</strong></span>
+          <span class="session-pill">Chyby: <strong id="errCount">0</strong></span>
+          <span class="session-pill">Série: <strong id="streakCount">0</strong></span>
+        </div>
+        <div class="session-stats" id="dbCountsBar" aria-label="Počet slov v databázi podle písmen"></div>
       </div>
     </div>
 
@@ -377,7 +390,7 @@
 
   <footer class="footer">
     <div>
-      <span id="vyjmVersion">v1.8.0</span> •
+      <span id="vyjmVersion">v1.9.1</span> •
       <a id="vyjmChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>
@@ -505,7 +518,7 @@
         { cons: 'P', before: 'py', after: 'šně', ans: 'ý', sentence: 'Kráčel po náměstí py_šně.', hint: 'Slovo příbuzné k „pýcha“.' },
         { cons: 'P', before: 'py', after: 'tlík', ans: 'y', sentence: 'V kapse měl malý py_tlík.', hint: 'Slovo příbuzné k „pytel“.' },
         { cons: 'P', before: 'py', after: 'tlovina', ans: 'y', sentence: 'Brambory byly v py_tlovině.', hint: 'Slovo příbuzné k „pytel“.' },
-        { cons: 'P', before: 'kopy', after: 'tní', ans: 'y', sentence: 'Kůň zanechal kopy_tní stopy.', hint: 'Slovo příbuzné k „kopyto“.' },
+        { cons: 'P', before: 'kop', after: 'tka', ans: 'y', sentence: 'Hříběti narostla malá kop_tka.', hint: 'Slovo příbuzné k vyjmenovanému slovu „kopyto“.' },
         { cons: 'P', before: 'třpy', after: 'tivý', ans: 'y', sentence: 'Šaty měly třpy_tivou látku.', hint: 'Slovo příbuzné k „třpytit se“.' },
         { cons: 'P', before: 'py', after: 'lový', ans: 'y', sentence: 'Na kalhotách měl py_lový prach.', hint: 'Slovo příbuzné k „pyl“.' },
         { cons: 'P', before: 'py', after: 'žamový', ans: 'y', sentence: 'Oblékl si teplé py_žamové kalhoty.', hint: 'Slovo příbuzné k „pyžamo“.' },
@@ -605,7 +618,6 @@
         { cons: 'Z', before: 'z', after: 'vatlost', ans: 'í', sentence: 'Přemohla ho z_vatlost.', hint: 'Není vyjmenované slovo: „zívat“.' },
         { cons: 'Z', before: 'z', after: 'mní', ans: 'í', sentence: 'V zimě je z_mní počasí.', hint: 'Není vyjmenované slovo: „zimní“.' },
         { cons: 'Z', before: 'z', after: 'traší', ans: 'í', sentence: 'V novinách je z_traší vydání.', hint: 'Není vyjmenované slovo: „zítřejší“.' },
-        { cons: 'Z', before: 'z', after: 'lat', ans: 'í', sentence: 'Nechci se z_lat v práci.', hint: 'Není vyjmenované slovo: „zílat“.' },
         { cons: 'Z', before: 'z', after: 'lat', ans: 'í', sentence: 'Nechci se z_lat v práci.', hint: 'Není vyjmenované slovo: „zílat“.' },
         { cons: 'Z', before: 'z', after: 'trašek', ans: 'í', sentence: 'Z_trašek bude slunečný.', hint: 'Není vyjmenované slovo: „zítřejší“.' },
         { cons: 'Z', before: 'z', after: 'mřík', ans: 'í', sentence: 'V zimě nosím teplý z_mřík.', hint: 'Není vyjmenované slovo: „zimřík“.' },
@@ -713,10 +725,20 @@
         return `${item.before}<span class="${cls}">${blankText}</span>${item.after}`;
       };
 
+      const renderDbCounts = () => {
+        const bar = document.getElementById('dbCountsBar');
+        if (!bar) return;
+        bar.innerHTML = ALL_CONSONANTS.map(c => {
+          const cnt = WORDS.filter(w => w.cons === c).length;
+          return `<span class="db-count-pill">${c} (${cnt})</span>`;
+        }).join('');
+      };
+
       const updateSessionUi = () => {
         document.getElementById('okCount').textContent = state.ok;
         document.getElementById('errCount').textContent = state.err;
         document.getElementById('streakCount').textContent = state.streak;
+        renderDbCounts();
       };
 
       const clearFeedback = () => {
@@ -909,6 +931,21 @@
       });
 
       const PAGE_CHANGELOG = [
+        {
+          version: 'v1.9.1',
+          date: '2026-12-21',
+          changes: [
+            'Nahrazena položka kopy_tní za ověřený tvar kop_tka (příbuzné ke slovu kopyto).'
+          ]
+        },
+        {
+          version: 'v1.9.0',
+          date: '2026-12-21',
+          changes: [
+            'Odstraněna duplicita v databázi slov u písmena Z (celkem 255 položek).',
+            'Pod ukazateli Správně, Chyby a Série doplněn přehled počtu slov v databázi u každého písmena v závorce.'
+          ]
+        },
         {
           version: 'v1.8.0',
           date: '2026-12-21',
