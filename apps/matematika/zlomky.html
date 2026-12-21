@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zlomky – Školní Portál</title>
+  <link rel="stylesheet" href="../../style.css" />
+  <style>
+    .app-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .mode-switch { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.25rem; gap: 0.25rem; }
+    .mode-btn { background: transparent; border: none; padding: 0.45rem 0.9rem; border-radius: 0.45rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+    .mode-btn.active { background: var(--primary); color: #fff; }
+    .session-stats { display: flex; gap: 0.75rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--text-muted); }
+    .session-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 0.3rem 0.75rem; font-weight: 600; color: var(--text); }
+    .exercise-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem 1.5rem; box-shadow: var(--shadow); max-width: 44rem; margin: 0 auto 1.5rem; text-align: center; }
+    .exercise-meta { font-size: 0.85rem; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.75rem; }
+    .equation { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; margin: 1.25rem 0 1.75rem; font-size: 1.4rem; font-weight: 700; }
+    .fraction { display: inline-flex; flex-direction: column; align-items: center; min-width: 3.2rem; line-height: 1.15; }
+    .fraction .num { padding: 0 0.45rem 0.3rem; border-bottom: 2px solid var(--text); }
+    .fraction .den { padding: 0.3rem 0.45rem 0; }
+    .answer-fraction { display: inline-flex; flex-direction: column; align-items: center; gap: 0.35rem; background: var(--bg); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.6rem 0.75rem; }
+    .answer-fraction input { width: 4.5rem; text-align: center; font-size: 1.2rem; font-weight: 700; padding: 0.35rem 0.45rem; border: 1px solid var(--border); border-radius: 0.45rem; background: var(--surface); color: var(--text); }
+    .fraction-divider { width: 100%; height: 2px; background: var(--text); }
+    .actions { display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; }
+    .feedback { margin-top: 1.25rem; padding: 0.9rem 1rem; border-radius: 0.6rem; font-size: 0.95rem; font-weight: 600; display: none; text-align: left; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+    .feedback.err { background: var(--error-bg); color: var(--error); border: 1px solid #fca5a5; }
+    .hint-box { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 0.55rem; background: var(--primary-soft); color: var(--text); font-size: 0.9rem; display: none; text-align: left; }
+    .hint-box.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="header-top">
+    <a href="../../index.html" class="brand">← Zpět na portál</a>
+    <div class="header-controls">
+      <div class="scale-control" aria-label="Velikost písma">
+        <button type="button" onclick="PortalCore.changeScale(-5)">A-</button>
+        <span id="scaleValue">100 %</span>
+        <button type="button" onclick="PortalCore.changeScale(5)">A+</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="app-toolbar">
+      <div class="mode-switch" role="tablist" aria-label="Režim procvičování">
+        <button type="button" class="mode-btn active" data-mode="mixed">Mix</button>
+        <button type="button" class="mode-btn" data-mode="add">Sčítání zlomků</button>
+        <button type="button" class="mode-btn" data-mode="simplify">Krácení zlomků</button>
+      </div>
+      <div class="session-stats">
+        <span class="session-pill">Správně: <strong id="okCount">0</strong></span>
+        <span class="session-pill">Chyby: <strong id="errCount">0</strong></span>
+        <span class="session-pill">Série: <strong id="streakCount">0</strong></span>
+      </div>
+    </div>
+
+    <section class="exercise-card">
+      <div class="exercise-meta" id="exerciseMeta">Sčítání zlomků • Základní tvar</div>
+      <div class="equation" id="equationArea"></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn">Zkontrolovat</button>
+        <button type="button" class="btn btn-secondary" id="hintBtn">Nápověda</button>
+        <button type="button" class="btn btn-secondary" id="nextBtn">Další příklad</button>
+      </div>
+      <div class="hint-box" id="hintBox"></div>
+      <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <span id="appVersion">v1.0.0</span> •
+      <a onclick="PortalCore.openChangelog()">Changelog</a>
+    </div>
+    <div>© 2026</div>
+  </footer>
+
+  <div class="modal-backdrop" id="changelogModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Historie změn</h3>
+        <button class="modal-close" onclick="PortalCore.closeModal('changelogModal')">&times;</button>
+      </div>
+      <div id="changelogList"></div>
+    </div>
+  </div>
+
+  <script src="../../core.js"></script>
+  <script>
+    (() => {
+      const APP_ID = 'math_zlomky';
+      const state = { mode: 'mixed', current: null, answered: false, ok: 0, err: 0, streak: 0 };
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const gcd = (a, b) => { let x = Math.abs(a), y = Math.abs(b); while (y !== 0) { const t = y; y = x % y; x = t; } return x || 1; };
+      const lcm = (a, b) => (a * b) / gcd(a, b);
+      const simplifyFraction = (num, den) => { const d = gcd(num, den); return { num: num / d, den: den / d, divisor: d }; };
+      const renderFractionHtml = (num, den) => `<span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+
+      const generateAddTask = () => {
+        const denominators = [2, 3, 4, 5, 6, 8, 10, 12];
+        const sameDen = Math.random() < 0.35;
+        let d1 = denominators[randInt(0, denominators.length - 1)];
+        let d2 = sameDen ? d1 : denominators[randInt(0, denominators.length - 1)];
+        while (lcm(d1, d2) > 24) d2 = denominators[randInt(0, 5)];
+        const n1 = randInt(1, d1 - 1);
+        const n2 = randInt(1, d2 - 1);
+        const commonDen = lcm(d1, d2);
+        const sumNum = n1 * (commonDen / d1) + n2 * (commonDen / d2);
+        const reduced = simplifyFraction(sumNum, commonDen);
+        return {
+          label: 'Sčítání zlomků • Zadej výsledek v základním tvaru',
+          hint: d1 === d2 ? `Jmenovatelé jsou stejní (${d1}). Sečti čitatele a výsledek případně zkrať.` : `Společný jmenovatel je ${commonDen}. Převeď oba zlomky na ${commonDen}, sečti čitatele a zkrať.`,
+          html: `${renderFractionHtml(n1, d1)}<span>+</span>${renderFractionHtml(n2, d2)}<span>=</span><div class="answer-fraction"><input type="number" id="ansNum" min="0" step="1" placeholder="čitatel" /><div class="fraction-divider"></div><input type="number" id="ansDen" min="1" step="1" placeholder="jmenovatel" /></div>`,
+          expected: reduced
+        };
+      };
+
+      const generateSimplifyTask = () => {
+        const divisors = [2, 3, 4, 5, 6];
+        const factor = divisors[randInt(0, divisors.length - 1)];
+        const baseDen = randInt(3, 12);
+        const baseNum = randInt(1, baseDen - 1);
+        const baseGcd = gcd(baseNum, baseDen);
+        const cleanNum = baseNum / baseGcd;
+        const cleanDen = baseDen / baseGcd;
+        if (cleanNum === cleanDen) return generateSimplifyTask();
+        const num = cleanNum * factor;
+        const den = cleanDen * factor;
+        const reduced = simplifyFraction(num, den);
+        return {
+          label: 'Krácení zlomků • Převeď na základní tvar',
+          hint: `Najdi největší společné číslo, kterým jdou dělit ${num} i ${den} (např. zkoušej 2, 3, 4, 5, 6).`,
+          html: `${renderFractionHtml(num, den)}<span>=</span><div class="answer-fraction"><input type="number" id="ansNum" min="0" step="1" placeholder="čitatel" /><div class="fraction-divider"></div><input type="number" id="ansDen" min="1" step="1" placeholder="jmenovatel" /></div>`,
+          expected: reduced
+        };
+      };
+
+      const updateSessionUi = () => {
+        document.getElementById('okCount').textContent = state.ok;
+        document.getElementById('errCount').textContent = state.err;
+        document.getElementById('streakCount').textContent = state.streak;
+      };
+
+      const setFeedback = (type, text) => {
+        const box = document.getElementById('feedbackBox');
+        box.className = `feedback show ${type}`;
+        box.textContent = text;
+      };
+
+      const clearFeedback = () => {
+        document.getElementById('feedbackBox').className = 'feedback';
+        document.getElementById('hintBox').className = 'hint-box';
+      };
+
+      const nextTask = () => {
+        clearFeedback();
+        state.answered = false;
+        const chosenMode = state.mode === 'mixed' ? (Math.random() < 0.5 ? 'add' : 'simplify') : state.mode;
+        state.current = chosenMode === 'add' ? generateAddTask() : generateSimplifyTask();
+        document.getElementById('exerciseMeta').textContent = state.current.label;
+        document.getElementById('equationArea').innerHTML = state.current.html;
+        document.getElementById('checkBtn').disabled = false;
+        document.getElementById('ansNum')?.focus();
+      };
+
+      const checkAnswer = () => {
+        if (state.answered || !state.current) return;
+        const numRaw = document.getElementById('ansNum').value.trim();
+        const denRaw = document.getElementById('ansDen').value.trim();
+        const num = Number(numRaw), den = Number(denRaw);
+        if (numRaw === '' || denRaw === '' || !Number.isInteger(num) || !Number.isInteger(den) || den <= 0) {
+          setFeedback('err', 'Zadej platná celá čísla pro čitatel i jmenovatel (jmenovatel musí být větší než 0).');
+          return;
+        }
+        const { num: expNum, den: expDen } = state.current.expected;
+        const isExactReduced = num === expNum && den === expDen;
+        const isEquivalent = num * expDen === expNum * den;
+        state.answered = true;
+        document.getElementById('checkBtn').disabled = true;
+        if (isExactReduced) {
+          state.ok += 1; state.streak += 1;
+          PortalCore.recordResult(APP_ID, true);
+          setFeedback('ok', `Správně! Výsledek ${expNum}/${expDen} je v základním tvaru.`);
+        } else {
+          state.err += 1; state.streak = 0;
+          PortalCore.recordResult(APP_ID, false);
+          setFeedback('err', isEquivalent ? `Hodnota sedí, ale zlomek ještě není zkrácený na základní tvar. Správně je ${expNum}/${expDen}.` : `Bohužel, správný výsledek v základním tvaru je ${expNum}/${expDen}.`);
+        }
+        updateSessionUi();
+      };
+
+      const showHint = () => {
+        if (!state.current) return;
+        const hint = document.getElementById('hintBox');
+        hint.textContent = state.current.hint;
+        hint.classList.add('show');
+      };
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.mode = btn.dataset.mode;
+          nextTask();
+        });
+      });
+
+      document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+      document.getElementById('hintBtn').addEventListener('click', showHint);
+      document.getElementById('nextBtn').addEventListener('click', nextTask);
+      document.getElementById('equationArea').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); state.answered ? nextTask() : checkAnswer(); }
+      });
+
+      document.addEventListener('DOMContentLoaded', () => { updateSessionUi(); nextTask(); });
+    })();
+  </script>
+</body>
+</html>
