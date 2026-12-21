@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vyjmenovaná slova – Školní Portál</title>
+  <link rel="stylesheet" href="../../style.css" />
+  <style>
+    .app-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .consonant-switch {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.25rem;
+      gap: 0.25rem;
+    }
+
+    .cons-btn {
+      background: transparent;
+      border: none;
+      padding: 0.4rem 0.75rem;
+      border-radius: 0.45rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .cons-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .session-stats {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .session-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      box-shadow: var(--shadow);
+      max-width: 44rem;
+      margin: 0 auto 1.5rem;
+      text-align: center;
+    }
+
+    .exercise-meta {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.75rem;
+    }
+
+    .word-prompt {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+
+    .word-prompt .blank {
+      display: inline-block;
+      min-width: 1.8rem;
+      color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+      margin: 0 0.08rem;
+    }
+
+    .word-prompt .blank.ok {
+      color: var(--success);
+      border-bottom-color: var(--success);
+    }
+
+    .word-prompt .blank.err {
+      color: var(--error);
+      border-bottom-color: var(--error);
+    }
+
+    .context-sentence {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    .choice-row {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      min-width: 6.5rem;
+      padding: 0.85rem 1.5rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      border-radius: 0.65rem;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .choice-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .choice-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-box {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.55rem;
+      background: var(--primary-soft);
+      color: var(--text);
+      font-size: 0.9rem;
+      display: none;
+      text-align: left;
+    }
+
+    .hint-box.show {
+      display: block;
+    }
+
+    .feedback {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1rem;
+      border-radius: 0.6rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: none;
+      text-align: left;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .feedback.err {
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1px solid #fca5a5;
+    }
+
+    .kb-tip {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="header-top">
+    <a href="../../index.html" class="brand">← Zpět na portál</a>
+    <div class="header-controls">
+      <div class="scale-control" aria-label="Velikost písma">
+        <button type="button" onclick="PortalCore.changeScale(-5)">A-</button>
+        <span id="scaleValue">100 %</span>
+        <button type="button" onclick="PortalCore.changeScale(5)">A+</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="app-toolbar">
+      <div class="consonant-switch" role="tablist" aria-label="Výběr souhlásky">
+        <button type="button" class="cons-btn active" data-cons="ALL">Vše</button>
+        <button type="button" class="cons-btn" data-cons="B">B</button>
+        <button type="button" class="cons-btn" data-cons="L">L</button>
+        <button type="button" class="cons-btn" data-cons="M">M</button>
+        <button type="button" class="cons-btn" data-cons="P">P</button>
+        <button type="button" class="cons-btn" data-cons="S">S</button>
+        <button type="button" class="cons-btn" data-cons="V">V</button>
+        <button type="button" class="cons-btn" data-cons="Z">Z</button>
+      </div>
+      <div class="session-stats">
+        <span class="session-pill">Správně: <strong id="okCount">0</strong></span>
+        <span class="session-pill">Chyby: <strong id="errCount">0</strong></span>
+        <span class="session-pill">Série: <strong id="streakCount">0</strong></span>
+      </div>
+    </div>
+
+    <section class="exercise-card">
+      <div class="exercise-meta" id="exerciseMeta">Vyjmenovaná slova • Vyber i / y</div>
+      <div class="word-prompt" id="wordPrompt"></div>
+      <div class="context-sentence" id="contextSentence"></div>
+
+      <div class="choice-row" id="choiceRow">
+        <button type="button" class="choice-btn" data-val="i">i</button>
+        <button type="button" class="choice-btn" data-val="y">y</button>
+        <button type="button" class="choice-btn" data-val="í">í</button>
+        <button type="button" class="choice-btn" data-val="ý">ý</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" id="hintBtn">Nápověda</button>
+        <button type="button" class="btn btn-primary" id="nextBtn">Další slovo</button>
+      </div>
+
+      <div class="hint-box" id="hintBox"></div>
+      <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+      <div class="kb-tip">Tip: Můžeš používat i klávesy <strong>I</strong>, <strong>Y</strong> a <strong>Enter</strong> pro další slovo.</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <span id="appVersion">v1.0.0</span> •
+      <a onclick="PortalCore.openChangelog()">Changelog</a>
+    </div>
+    <div>© 2026</div>
+  </footer>
+
+  <div class="modal-backdrop" id="changelogModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Historie změn</h3>
+        <button class="modal-close" onclick="PortalCore.closeModal('changelogModal')">&times;</button>
+      </div>
+      <div id="changelogList"></div>
+    </div>
+  </div>
+
+  <script src="../../core.js"></script>
+  <script>
+    (() => {
+      const APP_ID = 'cz_vyjmenovana';
+
+      const WORDS = [
+        { cons: 'B', before: 'b', after: 't', ans: 'ý', sentence: 'V novém _tě máme pěkný výhled.', hint: 'Vyjmenované slovo „být“ (existovat, pobývat).' },
+        { cons: 'B', before: 'b', after: 't', ans: 'í', sentence: 'Zvon začal _t dvanáct hodin.', hint: 'Není vyjmenované slovo: „bít“ znamená tlouct nebo odbíjet.' },
+        { cons: 'B', before: 'b', after: 'dlit', ans: 'y', sentence: 'Naše rodina _dlí v malém domě.', hint: 'Vyjmenované slovo „bydlet“.' },
+        { cons: 'B', before: 'ob', after: 'vatel', ans: 'y', sentence: 'V městě žije mnoho ob_vatelů.', hint: 'Slovo příbuzné k vyjmenovanému slovu „být“.' },
+        { cons: 'B', before: 'b', after: 'lina', ans: 'y', sentence: 'Na zahradě roste léčivá b_lina.', hint: 'Vyjmenované slovo „bylina“.' },
+        { cons: 'B', before: 'b', after: 'k', ans: 'ý', sentence: 'Na pastvině se pase silný b_k.', hint: 'Vyjmenované slovo „býk“.' },
+        { cons: 'B', before: 'kob', after: 'la', ans: 'y', sentence: 'Na louce běhá hnědá kob_la.', hint: 'Vyjmenované slovo „kobyla“.' },
+        { cons: 'B', before: 'b', after: 'strý', ans: 'y', sentence: 'Petr je velmi b_strý žák.', hint: 'Vyjmenované slovo „bystrý“.' },
+        { cons: 'B', before: 'b', after: 'tost', ans: 'y', sentence: 'V knize vystupují pohádkové b_tosti.', hint: 'Slovo příbuzné k vyjmenovanému slovu „být“.' },
+        { cons: 'B', before: 'b', after: 'val', ans: 'y', sentence: 'Kdysi tu b_val starý mlýn.', hint: 'Slovo příbuzné k vyjmenovanému slovu „být“.' },
+        { cons: 'B', before: 'b', after: 'lé', ans: 'í', sentence: 'Zvíře má pěkné b_lé zuby.', hint: 'Není vyjmenované slovo: „bílý“ označuje barvu.' },
+        { cons: 'B', before: 'hb', after: 'tý', ans: 'i', sentence: 'Veverka je velmi hb_tá.', hint: 'Není vyjmenované slovo: „hbitý“ znamená rychlý a obratný.' },
+        { cons: 'L', before: 'sl', after: 'šet', ans: 'y', sentence: 'V dálce je sl_šet zpěv ptáků.', hint: 'Vyjmenované slovo „slyšet“.' },
+        { cons: 'L', before: 'ml', after: 'n', ans: 'ý', sentence: 'U potoka stojí starý ml_n.', hint: 'Vyjmenované slovo „mlýn“.' },
+        { cons: 'L', before: 'bl', after: 'skat se', ans: 'ý', sentence: 'Před bouřkou se začíná bl_skat.', hint: 'Vyjmenované slovo „blýskat se“.' },
+        { cons: 'L', before: 'l', after: 'že', ans: 'y', sentence: 'V zimě jezdíme na l_žích.', hint: 'Vyjmenované slovo „lyže“.' },
+        { cons: 'L', before: 'l', after: 'ko', ans: 'ý', sentence: 'Z l_ka se dříve pletly košíky.', hint: 'Vyjmenované slovo „lýko“ (vrstva kůry).' },
+        { cons: 'L', before: 'l', after: 'tko', ans: 'ý', sentence: 'Po běhu mě bolí l_tko.', hint: 'Vyjmenované slovo „lýtko“ (část nohy).' },
+        { cons: 'L', before: 'pl', after: 'tvat', ans: 'ý', sentence: 'Neměli bychom pl_tvat vodou.', hint: 'Vyjmenované slovo „plýtvat“.' },
+        { cons: 'L', before: 'vzly', after: 'kat', ans: 'y', sentence: 'Malé dítě začalo tiše vzlyk_t.', hint: 'Vyjmenované slovo „vzlykat“.' },
+        { cons: 'L', before: 'pol', after: 'kat', ans: 'y', sentence: 'V zimě se na oknech tvoří pol_k.', hint: 'Vyjmenované slovo „polykat“.' },
+        { cons: 'L', before: 'l', after: 'pa', ans: 'í', sentence: 'U cesty kvete voňavá l_pa.', hint: 'Není vyjmenované slovo: „lípa“ je strom.' },
+        { cons: 'L', before: 'l', after: 'st', ans: 'i', sentence: 'Na zem spadl žlutý l_st.', hint: 'Není vyjmenované slovo: „list“.' },
+        { cons: 'L', before: 'l', after: 'ška', ans: 'i', sentence: 'Na stole leží polévková l_žička.', hint: 'Není vyjmenované slovo: „lžíce / lžička“.' },
+        { cons: 'M', before: 'm', after: 'slet', ans: 'y', sentence: 'Musíš u toho trochu m_slet.', hint: 'Vyjmenované slovo „myslet“.' },
+        { cons: 'M', before: 'm', after: 't', ans: 'ý', sentence: 'Po obědě půjdu m_t nádobí.', hint: 'Vyjmenované slovo „mýt“ (očistit vodou).' },
+        { cons: 'M', before: 'm', after: 't', ans: 'í', sentence: 'Chtěl bych m_t nového psa.', hint: 'Není vyjmenované slovo: „mít“ znamená vlastnit.' },
+        { cons: 'M', before: 'm', after: 'š', ans: 'y', sentence: 'Pod podlahou šramotí malá m_š.', hint: 'Vyjmenované slovo „myš“.' },
+        { cons: 'M', before: 'hm', after: 'z', ans: 'y', sentence: 'Na louce bzučí drobný hm_z.', hint: 'Vyjmenované slovo „hmyz“.' },
+        { cons: 'M', before: 'm', after: 'dlo', ans: 'ý', sentence: 'Ruce si umyj m_dlem.', hint: 'Slovo příbuzné k vyjmenovanému slovu „mýt“.' },
+        { cons: 'M', before: 'm', after: 'lit se', ans: 'ý', sentence: 'V tom výpočtu ses m_lil.', hint: 'Vyjmenované slovo „mýlit se“.' },
+        { cons: 'M', before: 'm', after: 'šlenka', ans: 'y', sentence: 'Dostal jsem dobrý nápad a m_šlenku.', hint: 'Slovo příbuzné k vyjmenovanému slovu „myslet“.' },
+        { cons: 'M', before: 'm', after: 'sl', ans: 'y', sentence: 'Měl bys zapojit m_sl.', hint: 'Slovo příbuzné k vyjmenovanému slovu „myslet“.' },
+        { cons: 'M', before: 'm', after: 'sto', ans: 'í', sentence: 'Tady je volné m_sto k sezení.', hint: 'Není vyjmenované slovo: „místo“.' },
+        { cons: 'M', before: 'm', after: 'č', ans: 'í', sentence: 'Děti si házejí červený m_č.', hint: 'Není vyjmenované slovo: „míč“.' },
+        { cons: 'M', before: 'm', after: 'nut', ans: 'i', sentence: 'Hodina má šedesát m_nut.', hint: 'Není vyjmenované slovo: „minuta“.' },
+        { cons: 'P', before: 'p', after: 'cha', ans: 'ý', sentence: 'P_cha předchází pád.', hint: 'Vyjmenované slovo „pýcha“.' },
+        { cons: 'P', before: 'p', after: 'tel', ans: 'y', sentence: 'V tašce mám velký p_tel.', hint: 'Vyjmenované slovo „pytel“.' },
+        { cons: 'P', before: 'p', after: 'sk', ans: 'y', sentence: 'Kachna má žlutý p_sk.', hint: 'Vyjmenované slovo „pysk“ (zobák / tlama zvířete).' },
+        { cons: 'P', before: 'kop', after: 'to', ans: 'y', sentence: 'Kůň má tvrdé kop_to.', hint: 'Vyjmenované slovo „kopyto“.' },
+        { cons: 'P', before: 'třp', after: 'tět se', ans: 'y', sentence: 'Na slunci se třp_tí sníh.', hint: 'Vyjmenované slovo „třpytit se“.' },
+        { cons: 'P', before: 'p', after: 'l', ans: 'y', sentence: 'Na stole leží jemný p_l.', hint: 'Vyjmenované slovo „pyl“ (z květů).' },
+        { cons: 'P', before: 'p', after: 'žamo', ans: 'y', sentence: 'Večer si obléknu p_žamo.', hint: 'Vyjmenované slovo „pyžamo“.' },
+        { cons: 'P', before: 'netop', after: 'r', ans: 'ý', sentence: 'Za soumraku létají netop_ři.', hint: 'Vyjmenované slovo „netopýr“.' },
+        { cons: 'P', before: 'p', after: 'sek', ans: 'í', sentence: 'Na hřišti je jemný p_sek.', hint: 'Není vyjmenované slovo: „písek“.' },
+        { cons: 'P', before: 'p', after: 'smeno', ans: 'í', sentence: 'V sešitě máme nové p_smeno.', hint: 'Není vyjmenované slovo: „písmeno“.' },
+        { cons: 'P', before: 'lep', after: 'dlo', ans: 'i', sentence: 'Na tvoření potřebujeme lep_dlo.', hint: 'Není vyjmenované slovo: „lepidlo“.' },
+        { cons: 'P', before: 'p', after: 'vo', ans: 'i', sentence: 'Dospělí si někdy dají p_vo.', hint: 'Není vyjmenované slovo: „pivo“.' },
+        { cons: 'S', before: 's', after: 'n', ans: 'y', sentence: 'Už se nám narodil s_n.', hint: 'Vyjmenované slovo „syn“.' },
+        { cons: 'S', before: 's', after: 'tý', ans: 'y', sentence: 'Po dobrém obědě jsem s_tý.', hint: 'Vyjmenované slovo „sytý“.' },
+        { cons: 'S', before: 's', after: 'r', ans: 'ý', sentence: 'Na chleba si dám s_r.', hint: 'Vyjmenované slovo „sýr“.' },
+        { cons: 'S', before: 's', after: 'rový', ans: 'y', sentence: 'Mrkev jím nejraději s_rovou.', hint: 'Vyjmenované slovo „syrový“.' },
+        { cons: 'S', before: 's', after: 'kora', ans: 'ý', sentence: 'Na krmítko přiletěla s_kora.', hint: 'Vyjmenované slovo „sýkora“.' },
+        { cons: 'S', before: 's', after: 'chravý', ans: 'y', sentence: 'Venku je chladné a s_chravé počasí.', hint: 'Vyjmenované slovo „sychravý“.' },
+        { cons: 'S', before: 'us', after: 'chat', ans: 'y', sentence: 'V létě tráva rychle us_chá.', hint: 'Vyjmenované slovo „usychat“.' },
+        { cons: 'S', before: 's', after: 't', ans: 'í', sentence: 'Na jaře budeme s_t trávu.', hint: 'Není vyjmenované slovo: „sít“ (zasévat).' },
+        { cons: 'S', before: 's', after: 'la', ans: 'í', sentence: 'K běhu potřebuješ hodně s_ly.', hint: 'Není vyjmenované slovo: „síla“.' },
+        { cons: 'S', before: 's', after: 'to', ans: 'í', sentence: 'Na zahradě kvete s_to.', hint: 'Není vyjmenované slovo: „síto“.' },
+        { cons: 'S', before: 's', after: 'rup', ans: 'i', sentence: 'Na kašel si vezmu s_rup.', hint: 'Není vyjmenované slovo: „sirup“.' },
+        { cons: 'V', before: 'v', after: 'dra', ans: 'y', sentence: 'U řeky žije chráněná v_dra.', hint: 'Vyjmenované slovo „vydra“.' },
+        { cons: 'V', before: 'v', after: 'r', ans: 'ý', sentence: 'V noci houká velký v_r.', hint: 'Vyjmenované slovo „výr“ (druh sovy).' },
+        { cons: 'V', before: 'v', after: 'r', ans: 'í', sentence: 'Ve vodě se tvoří nebezpečný v_r.', hint: 'Není vyjmenované slovo: „vír“ je krouživý pohyb vody nebo vzduchu.' },
+        { cons: 'V', before: 'zv', after: 'k', ans: 'y', sentence: 'Čistit si zuby je dobrý zv_k.', hint: 'Vyjmenované slovo „zvyk“.' },
+        { cons: 'V', before: 'žv', after: 'kat', ans: 'y', sentence: 'Ve třídě nesmíme žv_kat.', hint: 'Vyjmenované slovo „žvýkat“.' },
+        { cons: 'V', before: 'v', after: 'let', ans: 'ý', sentence: 'O víkendu pojedeme na v_let.', hint: 'Předpona „vý-“ (vyjmenovaná předpona vy-/vý-).' },
+        { cons: 'V', before: 'v', after: 'skat', ans: 'y', sentence: 'Pes začal radostně v_skat.', hint: 'Předpona „vy-“ (vyskočit / výskat).' },
+        { cons: 'V', before: 'v', after: 'těz', ans: 'í', sentence: 'Dostal pohár pro v_těze.', hint: 'Není vyjmenované slovo: „vítěz“.' },
+        { cons: 'V', before: 'v', after: 'no', ans: 'í', sentence: 'Tatínek přinesl lahev v_na.', hint: 'Není vyjmenované slovo: „víno“.' },
+        { cons: 'V', before: 'v', after: 'la', ans: 'í', sentence: 'Na střeše stojí v_la.', hint: 'Není vyjmenované slovo: „víla“.' },
+        { cons: 'V', before: 'v', after: 'dět', ans: 'i', sentence: 'Už v_dím cíl závodu.', hint: 'Není vyjmenované slovo: „vidět“.' },
+        { cons: 'Z', before: 'brz', after: '', ans: 'y', sentence: 'Už se brz_ setmí.', hint: 'Vyjmenované slovo „brzy“.' },
+        { cons: 'Z', before: 'jaz', after: 'k', ans: 'y', sentence: 'Učím se cizí jaz_k.', hint: 'Vyjmenované slovo „jazyk“.' },
+        { cons: 'Z', before: 'naz', after: 'vat', ans: 'ý', sentence: 'Jak se tato hora naz_vá?', hint: 'Vyjmenované slovo „nazývat“.' },
+        { cons: 'Z', before: 'ruz', after: 'ně', ans: 'y', sentence: 'Praha – Ruz_ně je známé letiště.', hint: 'Vyjmenované slovo „Ruzyně“.' },
+        { cons: 'Z', before: 'z', after: 'ma', ans: 'i', sentence: 'Venku je pořádná z_ma.', hint: 'Není vyjmenované slovo: „zima“.' },
+        { cons: 'Z', before: 'z', after: 'vat', ans: 'í', sentence: 'Po obědě začínám z_vat.', hint: 'Není vyjmenované slovo: „zívat“.' },
+        { cons: 'Z', before: 'voz', after: 'k', ans: 'í', sentence: 'V obchodě jsme vzali nákupní voz_k.', hint: 'Není vyjmenované slovo: „vozík“.' },
+        { cons: 'Z', before: 'z', after: 'tra', ans: 'í', sentence: 'Z_tra půjdeme do školy.', hint: 'Není vyjmenované slovo: „zítra“.' },
+        { cons: 'Z', before: 'oz', after: 'vat se', ans: 'y', sentence: 'Musím se mu oz_vat.', hint: 'Slovo příbuzné k vyjmenovanému slovu „ozývat se“.' },
+      ];
+
+      const state = {
+        cons: 'ALL',
+        current: null,
+        answered: false,
+        ok: 0,
+        err: 0,
+        streak: 0
+      };
+
+      const getPool = () => state.cons === 'ALL' ? WORDS : WORDS.filter(w => w.cons === state.cons);
+
+      const renderWordHtml = (item, filled = null, status = '') => {
+        const blankText = filled ? filled : '_';
+        const cls = status ? `blank ${status}` : 'blank';
+        return `${item.before}<span class="${cls}">${blankText}</span>${item.after}`;
+      };
+
+      const updateSessionUi = () => {
+        document.getElementById('okCount').textContent = state.ok;
+        document.getElementById('errCount').textContent = state.err;
+        document.getElementById('streakCount').textContent = state.streak;
+      };
+
+      const clearFeedback = () => {
+        document.getElementById('feedbackBox').className = 'feedback';
+        document.getElementById('feedbackBox').textContent = '';
+        document.getElementById('hintBox').className = 'hint-box';
+        document.getElementById('hintBox').textContent = '';
+      };
+
+      const resetButtons = () => {
+        document.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.disabled = false;
+          btn.className = 'choice-btn';
+        });
+      };
+
+      const nextWord = () => {
+        clearFeedback();
+        resetButtons();
+        state.answered = false;
+        const pool = getPool();
+        const prev = state.current;
+        let pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && prev && pick === prev) {
+          pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+        }
+        state.current = pick;
+        document.getElementById('exerciseMeta').textContent = `Vyjmenovaná slova po ${pick.cons} • Doplň i / y / í / ý`;
+        document.getElementById('wordPrompt').innerHTML = renderWordHtml(pick);
+        document.getElementById('contextSentence').textContent = pick.sentence;
+      };
+
+      const checkChoice = (val) => {
+        if (state.answered || !state.current) return;
+        state.answered = true;
+
+        const isCorrect = val === state.current.ans;
+        const fb = document.getElementById('feedbackBox');
+        const fullWord = `${state.current.before}${state.current.ans}${state.current.after}`;
+
+        document.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.disabled = true;
+          if (btn.dataset.val === state.current.ans) {
+            btn.classList.add('correct');
+          } else if (btn.dataset.val === val && !isCorrect) {
+            btn.classList.add('wrong');
+          }
+        });
+
+        document.getElementById('wordPrompt').innerHTML = renderWordHtml(
+          state.current,
+          state.current.ans,
+          isCorrect ? 'ok' : 'err'
+        );
+
+        if (isCorrect) {
+          state.ok += 1;
+          state.streak += 1;
+          PortalCore.recordResult(APP_ID, true);
+          fb.className = 'feedback show ok';
+          fb.textContent = `Správně! Píše se „${fullWord}“.`;
+        } else {
+          state.err += 1;
+          state.streak = 0;
+          PortalCore.recordResult(APP_ID, false);
+          fb.className = 'feedback show err';
+          fb.textContent = `Chyba. Správně se píše „${fullWord}“. ${state.current.hint}`;
+        }
+
+        updateSessionUi();
+      };
+
+      const showHint = () => {
+        if (!state.current) return;
+        const box = document.getElementById('hintBox');
+        box.textContent = state.current.hint;
+        box.classList.add('show');
+      };
+
+      document.querySelectorAll('.cons-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cons-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.cons = btn.dataset.cons;
+          nextWord();
+        });
+      });
+
+      document.querySelectorAll('.choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => checkChoice(btn.dataset.val));
+      });
+
+      document.getElementById('hintBtn').addEventListener('click', showHint);
+      document.getElementById('nextBtn').addEventListener('click', nextWord);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && state.answered) {
+          nextWord();
+        } else if (!state.answered) {
+          const k = e.key.toLowerCase();
+          if (k === 'i' || k === 'y' || k === 'í' || k === 'ý') {
+            checkChoice(k);
+          }
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        updateSessionUi();
+        nextWord();
+      });
+    })();
+  </script>
+</body>
+</html>
