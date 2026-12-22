@@ -3,6 +3,13 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.2',
+      date: '2026-12-22',
+      changes: [
+        'Sdílená fanfára (PortalCore.playFanfare / celebratePerfect) přesunuta do core.js pro všechny aplikace.'
+      ]
+    },
+    {
       version: 'v1.0.1',
       date: '2026-12-22',
       changes: [
@@ -126,13 +133,58 @@ const PortalCore = (() => {
     document.getElementById(id)?.classList.remove('open');
   };
 
+  let sharedAudioCtx = null;
+
+  const playFanfare = () => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+        sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      const ctx = sharedAudioCtx;
+      const now = ctx.currentTime;
+      const notes = [
+        { freq: 523.25, start: 0.00, dur: 0.14, gain: 0.14 },
+        { freq: 659.25, start: 0.13, dur: 0.14, gain: 0.14 },
+        { freq: 783.99, start: 0.26, dur: 0.18, gain: 0.16 },
+        { freq: 1046.50, start: 0.44, dur: 0.52, gain: 0.18 },
+        { freq: 783.99, start: 0.44, dur: 0.52, gain: 0.06 }
+      ];
+      notes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+        g.gain.setValueAtTime(0.0001, now + n.start);
+        g.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.03);
+      });
+    } catch (_) {}
+  };
+
+  const celebratePerfect = (total, correct) => {
+    if (total > 0 && correct === total) {
+      playFanfare();
+      return true;
+    }
+    return false;
+  };
+
   const init = () => {
     const state = loadState();
     applyScale(state.scale || 100);
     renderFooter();
   };
 
-  return { init, changeScale, recordResult, getSummaryStats, openChangelog, closeModal };
+  return { init, changeScale, recordResult, getSummaryStats, playFanfare, celebratePerfect, openChangelog, closeModal };
 })();
 
 document.addEventListener('DOMContentLoaded', PortalCore.init);

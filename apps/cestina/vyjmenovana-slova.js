@@ -140,6 +140,7 @@ const showSummary = () => {
   const total = state.results.length;
   const correctCount = state.results.filter(r => r.isCorrect).length;
   const pct = total ? Math.round((correctCount / total) * 100) : 0;
+  PortalCore.celebratePerfect(total, correctCount);
 
   document.getElementById('summaryScore').textContent = `${correctCount} / ${total} (${pct} %)`;
   let verdict = 'Ještě to chce potrénovat – zkus cvičení zopakovat.';
@@ -255,6 +256,20 @@ document.addEventListener('keydown', (e) => {
 });
 
 const PAGE_CHANGELOG = [
+  {
+    version: 'v1.10.4',
+    date: '2026-12-22',
+    changes: [
+      'Lokální fanfára nahrazena sdíleným voláním PortalCore.celebratePerfect() z core.js.'
+    ]
+  },
+  {
+    version: 'v1.10.3',
+    date: '2026-12-22',
+    changes: [
+      'Při dokončení celého cvičení bez jediné chyby (100 %) se přehraje fanfára přes Web Audio API.'
+    ]
+  },
   {
     version: 'v1.10.2',
     date: '2026-12-22',
