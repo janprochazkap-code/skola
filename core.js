@@ -3,6 +3,13 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.4',
+      date: '2026-12-22',
+      changes: [
+        'Do sekce Matematika na hlavní stránce přidána aplikace Násobilka.'
+      ]
+    },
+    {
       version: 'v1.0.3',
       date: '2026-12-22',
       changes: [
