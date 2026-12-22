@@ -175,17 +175,17 @@
     .choice-row {
       display: flex;
       justify-content: center;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
       flex-wrap: wrap;
     }
 
     .choice-btn {
-      min-width: 6.5rem;
-      padding: 0.85rem 1.5rem;
-      font-size: 1.5rem;
+      min-width: 4.1rem;
+      padding: 0.48rem 0.9rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      border-radius: 0.65rem;
+      border-radius: 0.5rem;
       border: 2px solid var(--border);
       background: var(--bg);
       color: var(--text);
@@ -323,7 +323,7 @@
     <div class="app-toolbar">
       <div class="toolbar-left">
         <div class="consonant-panel" role="group" aria-label="Výběr souhlásek k procvičování">
-          <button type="button" class="cons-btn active" id="selectAllBtn" data-action="all">Vybrat vše</button>
+          <button type="button" class="cons-btn active" id="selectAllBtn" data-action="all">Vše</button>
           <span class="cons-divider" aria-hidden="true"></span>
           <button type="button" class="cons-btn active" data-cons="B" aria-pressed="true">B</button>
           <button type="button" class="cons-btn active" data-cons="L" aria-pressed="true">L</button>
@@ -338,16 +338,14 @@
           <span class="length-label">Délka:</span>
           <button type="button" class="len-btn active" data-len="5">5 slov</button>
           <button type="button" class="len-btn" data-len="10">10 slov</button>
+          <button type="button" class="len-btn" data-len="15">15 slov</button>
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0.4rem;">
-        <div class="session-stats">
-          <span class="session-pill">Správně: <strong id="okCount">0</strong></span>
-          <span class="session-pill">Chyby: <strong id="errCount">0</strong></span>
-          <span class="session-pill">Série: <strong id="streakCount">0</strong></span>
-        </div>
-        <div class="session-stats" id="dbCountsBar" aria-label="Počet slov v databázi podle písmen"></div>
+      <div class="session-stats">
+        <span class="session-pill">Správně: <strong id="okCount">0</strong></span>
+        <span class="session-pill">Chyby: <strong id="errCount">0</strong></span>
+        <span class="session-pill">Série: <strong id="streakCount">0</strong></span>
       </div>
     </div>
 
@@ -390,7 +388,7 @@
 
   <footer class="footer">
     <div>
-      <span id="vyjmVersion">v1.10.1</span> •
+      <span id="vyjmVersion">v1.10.2</span> •
       <a id="vyjmChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>

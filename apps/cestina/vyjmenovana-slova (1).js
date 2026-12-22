@@ -59,20 +59,10 @@ const renderWordHtml = (item, filled = null, status = '') => {
   return `${item.before}<span class="${cls}">${blankText}</span>${item.after}`;
 };
 
-const renderDbCounts = () => {
-  const bar = document.getElementById('dbCountsBar');
-  if (!bar) return;
-  bar.innerHTML = ALL_CONSONANTS.map(c => {
-    const cnt = WORDS.filter(w => w.cons === c).length;
-    return `<span class="db-count-pill">${c} (${cnt})</span>`;
-  }).join('');
-};
-
 const updateSessionUi = () => {
   document.getElementById('okCount').textContent = state.ok;
   document.getElementById('errCount').textContent = state.err;
   document.getElementById('streakCount').textContent = state.streak;
-  renderDbCounts();
 };
 
 const clearFeedback = () => {
@@ -101,7 +91,7 @@ const renderCurrentQuestion = () => {
   if (!pool.length) {
     document.getElementById('progressText').textContent = 'Vyber alespoň jedno písmeno';
     document.getElementById('wordPrompt').textContent = '—';
-    document.getElementById('contextSentence').textContent = 'Kliknutím na B, L, M, P, S, V nebo Z zvol písmena k procvičování (nebo klikni na Vybrat vše).';
+    document.getElementById('contextSentence').textContent = 'Kliknutím na B, L, M, P, S, V nebo Z zvol písmena k procvičování (nebo klikni na Vše).';
     document.querySelectorAll('.choice-btn').forEach(btn => { btn.disabled = true; });
     document.getElementById('nextBtn').disabled = true;
     return;
@@ -110,7 +100,7 @@ const renderCurrentQuestion = () => {
   const item = state.queue[state.index];
   document.getElementById('progressText').textContent = `Slovo ${state.index + 1} / ${state.queue.length}`;
   document.getElementById('wordPrompt').innerHTML = renderWordHtml(item);
-  document.getElementById('contextSentence').textContent = item.sentence;
+  document.getElementById('contextSentence').textContent = `(${item.sentence})`;
   document.getElementById('nextBtn').disabled = true;
   document.getElementById('nextBtn').textContent = state.index === state.queue.length - 1 ? 'Vyhodnotit' : 'Další slovo';
 };
@@ -265,6 +255,17 @@ document.addEventListener('keydown', (e) => {
 });
 
 const PAGE_CHANGELOG = [
+  {
+    version: 'v1.10.2',
+    date: '2026-12-22',
+    changes: [
+      'Tlačítko „Vybrat vše“ zkráceno na „Vše“.',
+      'Přidána délka testu 15 slov.',
+      'Odstraněn přehled počtu slov v databázi u jednotlivých písmen.',
+      'Polička s volbami i/y/í/ý je kompaktnější.',
+      'Nápovědná věta pod doplňovaným slovem je celá v závorce.'
+    ]
+  },
   {
     version: 'v1.10.1',
     date: '2026-12-21',
