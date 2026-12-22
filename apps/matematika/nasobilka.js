@@ -1,6 +1,6 @@
 (() => {
   const APP_ID = 'math_nasobilka';
-  const ALL_TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const ALL_TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   const state = {
     selectedTables: new Set(ALL_TABLES),
@@ -16,6 +16,13 @@
   };
 
   const PAGE_CHANGELOG = [
+    {
+      version: 'v1.0.1',
+      date: '2026-12-22',
+      changes: [
+        'Rozsah násobilky rozšířen od 1 (1–10).'
+      ]
+    },
     {
       version: 'v1.0.0',
       date: '2026-12-22',

@@ -3,6 +3,14 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.5',
+      date: '2026-12-22',
+      changes: [
+        'Opraveno zobrazení aktuální verze v patičce hlavní stránky (v1.0.5) a přidán cache-busting parametr u core.js.',
+        'U karty Násobilka aktualizován popis na rozsah 1–10.'
+      ]
+    },
+    {
       version: 'v1.0.4',
       date: '2026-12-22',
       changes: [
