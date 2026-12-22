@@ -266,6 +266,13 @@ document.addEventListener('keydown', (e) => {
 
 const PAGE_CHANGELOG = [
   {
+    version: 'v1.10.1',
+    date: '2026-12-21',
+    changes: [
+      'Zpětný odkaz v hlavičce přejmenován z „Zpět na portál“ na „Domů“.'
+    ]
+  },
+  {
     version: 'v1.10.0',
     date: '2026-12-21',
     changes: [
