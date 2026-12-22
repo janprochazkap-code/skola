@@ -3,6 +3,13 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.6',
+      date: '2026-12-23',
+      changes: [
+        'Do sekce Matematika přidána aplikace Sčítání (sčítání a odčítání bez numerické klávesnice).'
+      ]
+    },
+    {
       version: 'v1.0.5',
       date: '2026-12-22',
       changes: [
