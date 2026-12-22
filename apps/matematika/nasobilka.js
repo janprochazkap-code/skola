@@ -2,29 +2,29 @@
   const APP_ID = 'math_nasobilka';
   const ALL_TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
   const OP_ORDER = ['add', 'sub', 'mul', 'div'];
-  const OP_META = {
-    add: { symbol: '+', label: 'Sčítání' },
-    sub: { symbol: '−', label: 'Odčítání' },
-    mul: { symbol: '×', label: 'Násobení' },
-    div: { symbol: '÷', label: 'Dělení' }
-  };
 
   const state = {
     selectedTables: new Set(ALL_TABLES),
-    selectedOps: new Set(['mul']),
+    selectedOps: new Set(['add']),
     sessionLength: 5,
     queue: [],
     index: 0,
     results: [],
     answered: false,
-    lastCorrect: false,
-    finished: false,
-    ok: 0,
-    err: 0,
-    streak: 0
+    finished: false
   };
 
   const PAGE_CHANGELOG = [
+    {
+      version: 'v1.1.2',
+      date: '2026-12-23',
+      changes: [
+        'Odstraněny délky cvičení 15 a 20, výběr délky přesunut na stejný řádek k operacím bez popisku „Délka“.',
+        'Popisek operací zkrácen na „Oper.“ a výchozí operace nastavena na sčítání (+).',
+        'Odstraněny ukazatele Správně, Chyby a Série i popisek zvolené operace nad příkladem.',
+        'Zmenšeno tlačítko pro ověření příkladu.'
+      ]
+    },
     {
       version: 'v1.1.1',
       date: '2026-12-23',
@@ -58,13 +58,6 @@
     return list.length ? list : ['add'];
   };
 
-  const getMetaLabel = () => {
-    const opsText = getActiveOps().map(op => OP_META[op].label).join(', ');
-    const list = ALL_TABLES.filter(t => state.selectedTables.has(t));
-    const tablesText = list.length ? `Násobky: ${list.join(', ')}` : 'Základní násobky (1)';
-    return `${opsText} • ${tablesText}`;
-  };
-
   const syncControls = () => {
     const allSelected = ALL_TABLES.every(t => state.selectedTables.has(t));
     $('selectAllTablesBtn')?.classList.toggle('active', allSelected);
@@ -83,16 +76,6 @@
       const len = Number(btn.getAttribute('data-len'));
       btn.classList.toggle('active', len === state.sessionLength);
     });
-
-    const label = getMetaLabel();
-    if ($('exerciseMeta')) $('exerciseMeta').textContent = label;
-    if ($('summaryTables')) $('summaryTables').textContent = label;
-  };
-
-  const updateSessionUi = () => {
-    if ($('okCount')) $('okCount').textContent = String(state.ok);
-    if ($('errCount')) $('errCount').textContent = String(state.err);
-    if ($('streakCount')) $('streakCount').textContent = String(state.streak);
   };
 
   const clearFeedback = () => {
@@ -130,7 +113,6 @@
   const renderQuestion = () => {
     clearFeedback();
     state.answered = false;
-    state.lastCorrect = false;
     state.finished = false;
 
     if ($('activeExercise')) $('activeExercise').style.display = 'block';
@@ -168,7 +150,6 @@
     state.index = 0;
     state.results = [];
     state.answered = false;
-    state.lastCorrect = false;
     state.finished = false;
     state.queue = buildQueue();
     renderQuestion();
@@ -231,7 +212,6 @@
     const chosen = Number(raw);
     const q = state.queue[state.index];
     const isCorrect = chosen === q.ans;
-    state.lastCorrect = isCorrect;
 
     if (input) {
       input.disabled = true;
@@ -243,8 +223,6 @@
 
     const fb = $('feedbackBox');
     if (isCorrect) {
-      state.ok += 1;
-      state.streak += 1;
       if (typeof PortalCore !== 'undefined' && PortalCore.recordResult) {
         PortalCore.recordResult(APP_ID, true);
       }
@@ -253,8 +231,6 @@
         fb.textContent = `Správně! ${q.a} ${q.symbol} ${q.b} = ${q.ans}. Dalším stisknutím tlačítka pokračuješ.`;
       }
     } else {
-      state.err += 1;
-      state.streak = 0;
       if (typeof PortalCore !== 'undefined' && PortalCore.recordResult) {
         PortalCore.recordResult(APP_ID, false);
       }
@@ -268,8 +244,6 @@
     if (checkBtn) {
       checkBtn.textContent = state.index === state.queue.length - 1 ? 'Vyhodnotit' : 'Další příklad';
     }
-
-    updateSessionUi();
   };
 
   const initEvents = () => {
@@ -346,7 +320,6 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initEvents();
-    updateSessionUi();
     startSession();
   });
 })();

@@ -78,23 +78,6 @@
       margin: 0 0.15rem;
     }
 
-    .session-stats {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .session-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.3rem 0.75rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
     .exercise-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -104,13 +87,6 @@
       max-width: 46rem;
       margin: 0 auto 1.5rem;
       text-align: center;
-    }
-
-    .exercise-meta {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 0.35rem;
     }
 
     .progress-text {
@@ -193,6 +169,11 @@
       flex-wrap: wrap;
     }
 
+    .actions .btn-compact {
+      padding: 0.5rem 1.15rem;
+      font-size: 0.92rem;
+    }
+
     .feedback {
       margin-top: 1.25rem;
       padding: 0.9rem 1rem;
@@ -261,38 +242,26 @@
           <button type="button" class="opt-btn active" data-table="10">10</button>
         </div>
 
-        <div class="panel" role="group" aria-label="Operace">
-          <span class="panel-label">Operace:</span>
-          <button type="button" class="opt-btn" data-op="add" aria-label="Sčítání" title="Sčítání">+</button>
+        <div class="panel" role="group" aria-label="Operace a počet příkladů">
+          <span class="panel-label">Oper.</span>
+          <button type="button" class="opt-btn active" data-op="add" aria-label="Sčítání" title="Sčítání">+</button>
           <button type="button" class="opt-btn" data-op="sub" aria-label="Odčítání" title="Odčítání">−</button>
-          <button type="button" class="opt-btn active" data-op="mul" aria-label="Násobení" title="Násobení">×</button>
+          <button type="button" class="opt-btn" data-op="mul" aria-label="Násobení" title="Násobení">×</button>
           <button type="button" class="opt-btn" data-op="div" aria-label="Dělení" title="Dělení">÷</button>
-        </div>
-
-        <div class="panel" role="group" aria-label="Počet příkladů">
-          <span class="panel-label">Délka:</span>
+          <span class="panel-divider" aria-hidden="true"></span>
           <button type="button" class="opt-btn active" data-len="5">5</button>
           <button type="button" class="opt-btn" data-len="10">10</button>
-          <button type="button" class="opt-btn" data-len="15">15</button>
-          <button type="button" class="opt-btn" data-len="20">20</button>
         </div>
-      </div>
-
-      <div class="session-stats">
-        <span class="session-pill">Správně: <strong id="okCount">0</strong></span>
-        <span class="session-pill">Chyby: <strong id="errCount">0</strong></span>
-        <span class="session-pill">Série: <strong id="streakCount">0</strong></span>
       </div>
     </div>
 
     <section class="exercise-card">
       <div id="activeExercise">
-        <div class="exercise-meta" id="exerciseMeta">Násobení • Násobky: 2–10</div>
         <div class="progress-text" id="progressText">Příklad 1 / 5</div>
 
         <div class="math-prompt">
           <span id="factorA">6</span>
-          <span id="operatorSign">×</span>
+          <span id="operatorSign">+</span>
           <span id="factorB">7</span>
           <span>=</span>
           <input type="number" inputmode="numeric" id="answerInput" class="answer-input" autocomplete="off" aria-label="Výsledek" />
@@ -314,7 +283,7 @@
         </div>
 
         <div class="actions">
-          <button type="button" class="btn btn-primary" id="checkBtn">Ověřit</button>
+          <button type="button" class="btn btn-primary btn-compact" id="checkBtn">Ověřit</button>
         </div>
 
         <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
@@ -322,7 +291,6 @@
 
       <div class="summary-box" id="summaryBox">
         <div class="summary-header">
-          <div class="exercise-meta" id="summaryTables">Násobení • Násobky: 2–10</div>
           <h2>Vyhodnocení cvičení</h2>
           <div id="fanfareSlot"></div>
           <div class="summary-score" id="summaryScore">0 / 5 (0 %)</div>
@@ -330,7 +298,7 @@
         </div>
         <div class="summary-list" id="summaryList"></div>
         <div class="actions">
-          <button type="button" class="btn btn-primary" id="restartBtn">Spustit znovu</button>
+          <button type="button" class="btn btn-primary btn-compact" id="restartBtn">Spustit znovu</button>
         </div>
       </div>
     </section>
@@ -338,7 +306,7 @@
 
   <footer class="footer">
     <div>
-      <span id="nasobVersion">v1.1.1</span> •
+      <span id="nasobVersion">v1.1.2</span> •
       <a id="nasobChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>
@@ -355,6 +323,6 @@
   </div>
 
   <script src="../../core.js?v=1.0.5"></script>
-  <script src="./nasobilka.js?v=1.1.1"></script>
+  <script src="./nasobilka.js?v=1.1.2"></script>
 </body>
 </html>
