@@ -3,6 +3,13 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.1',
+      date: '2026-12-22',
+      changes: [
+        'Z hlavní stránky odstraněn indikátor „👤 Žák“ v horní liště.'
+      ]
+    },
+    {
       version: 'v1.0.0',
       date: '2026-12-21',
       changes: [
