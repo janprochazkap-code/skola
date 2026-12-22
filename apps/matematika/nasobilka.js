@@ -1,9 +1,16 @@
 (() => {
   const APP_ID = 'math_nasobilka';
-  const ALL_TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const ALL_TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const OP_META = {
+    add: { symbol: '+', label: 'Sčítání' },
+    sub: { symbol: '−', label: 'Odčítání' },
+    mul: { symbol: '×', label: 'Násobení' },
+    div: { symbol: '÷', label: 'Dělení' }
+  };
 
   const state = {
     selectedTables: new Set(ALL_TABLES),
+    selectedOps: new Set(['mul']),
     sessionLength: 5,
     queue: [],
     index: 0,
@@ -16,6 +23,16 @@
   };
 
   const PAGE_CHANGELOG = [
+    {
+      version: 'v1.1.0',
+      date: '2026-12-23',
+      changes: [
+        'Odstraněna volba násobku 1 (při žádném výběru se berou základní násobky s 1).',
+        'Přidána délka cvičení 20 příkladů.',
+        'Odstraněno tlačítko „Další příklad“ – druhé stisknutí tlačítka „Ověřit“ přejde na další příklad (nebo vyhodnocení).',
+        'Přidána volba operací: sčítání (+), odčítání (−), násobení (×), dělení (÷). Pokud není nic zvoleno, je vždy zapnuté sčítání.'
+      ]
+    },
     {
       version: 'v1.0.1',
       date: '2026-12-22',
@@ -34,9 +51,23 @@
 
   const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
-  const getTablesLabel = () => {
+  const getActiveTables = () => {
     const list = ALL_TABLES.filter(t => state.selectedTables.has(t));
-    return list.length ? `Násobky: ${list.join(', ')}` : 'Vyber alespoň jednu násobilku';
+    return list.length ? list : [1];
+  };
+
+  const getActiveOps = () => {
+    const order = ['add', 'sub', 'mul', 'div'];
+    const list = order.filter(op => state.selectedOps.has(op));
+    return list.length ? list : ['add'];
+  };
+
+  const getMetaLabel = () => {
+    const ops = getActiveOps();
+    const opsText = ops.map(op => OP_META[op].label).join(', ');
+    const list = ALL_TABLES.filter(t => state.selectedTables.has(t));
+    const tablesText = list.length ? `Násobky: ${list.join(', ')}` : 'Základní násobky (1)';
+    return `${opsText} • ${tablesText}`;
   };
 
   const syncControls = () => {
@@ -48,11 +79,15 @@
       btn.classList.toggle('active', state.selectedTables.has(Number(btn.dataset.table)));
     });
 
+    document.querySelectorAll('.opt-btn[data-op]').forEach(btn => {
+      btn.classList.toggle('active', state.selectedOps.has(btn.dataset.op));
+    });
+
     document.querySelectorAll('.opt-btn[data-len]').forEach(btn => {
       btn.classList.toggle('active', Number(btn.dataset.len) === state.sessionLength);
     });
 
-    const label = getTablesLabel();
+    const label = getMetaLabel();
     document.getElementById('exerciseMeta').textContent = label;
     document.getElementById('summaryTables').textContent = label;
   };
@@ -70,13 +105,26 @@
   };
 
   const buildQueue = () => {
-    const tables = ALL_TABLES.filter(t => state.selectedTables.has(t));
-    if (!tables.length) return [];
+    const tables = getActiveTables();
+    const ops = getActiveOps();
     const queue = [];
     for (let i = 0; i < state.sessionLength; i++) {
-      const a = tables[randInt(0, tables.length - 1)];
-      const b = randInt(1, 10);
-      queue.push({ a, b, ans: a * b });
+      const op = ops[randInt(0, ops.length - 1)];
+      const t = tables[randInt(0, tables.length - 1)];
+      const k = randInt(1, 10);
+      if (op === 'mul') {
+        queue.push({ op, symbol: '×', a: t, b: k, ans: t * k });
+      } else if (op === 'div') {
+        queue.push({ op, symbol: '÷', a: t * k, b: t, ans: k });
+      } else if (op === 'add') {
+        const a = randInt(1, 50);
+        const b = randInt(1, 50);
+        queue.push({ op, symbol: '+', a, b, ans: a + b });
+      } else {
+        const a = randInt(1, 100);
+        const b = randInt(1, a);
+        queue.push({ op, symbol: '−', a, b, ans: a - b });
+      }
     }
     return queue;
   };
@@ -94,28 +142,25 @@
     const input = document.getElementById('answerInput');
     input.className = 'answer-input';
     input.value = '';
-    input.disabled = !state.queue.length;
+    input.disabled = false;
 
-    document.querySelectorAll('.num-btn').forEach(btn => { btn.disabled = !state.queue.length; });
-    document.getElementById('checkBtn').disabled = !state.queue.length;
-    document.getElementById('nextBtn').disabled = true;
-
-    if (!state.queue.length) {
-      document.getElementById('progressText').textContent = 'Vyber alespoň jeden násobek';
-      document.getElementById('factorA').textContent = '—';
-      document.getElementById('factorB').textContent = '—';
-      return;
-    }
+    document.querySelectorAll('.num-btn').forEach(btn => { btn.disabled = false; });
+    const checkBtn = document.getElementById('checkBtn');
+    checkBtn.disabled = false;
+    checkBtn.textContent = 'Ověřit';
 
     const q = state.queue[state.index];
     document.getElementById('progressText').textContent = `Příklad ${state.index + 1} / ${state.queue.length}`;
     document.getElementById('factorA').textContent = String(q.a);
+    document.getElementById('operatorSign').textContent = q.symbol;
     document.getElementById('factorB').textContent = String(q.b);
-    document.getElementById('nextBtn').textContent = state.index === state.queue.length - 1 ? 'Vyhodnotit' : 'Další příklad';
     input.focus();
   };
 
   const startSession = () => {
+    if (state.selectedOps.size === 0) {
+      state.selectedOps.add('add');
+    }
     syncControls();
     state.index = 0;
     state.results = [];
@@ -139,14 +184,14 @@
     document.getElementById('summaryScore').textContent = `${correctCount} / ${total} (${pct} %)`;
     let verdict = 'Ještě to chce potrénovat – zkus cvičení zopakovat.';
     if (pct === 100) verdict = 'Výborně! Všechny příklady máš bez jediné chyby.';
-    else if (pct >= 80) verdict = 'Skvělá práce! Násobilka ti jde výborně.';
+    else if (pct >= 80) verdict = 'Skvělá práce! Jde ti to výborně.';
     else if (pct >= 50) verdict = 'Dobrý základ, mrkni na příklady označené jako Chyba.';
     document.getElementById('summaryVerdict').textContent = verdict;
 
     document.getElementById('summaryList').innerHTML = state.results.map((r, i) => `
       <div class="summary-item">
         <div>
-          <strong>${i + 1}. ${r.q.a} × ${r.q.b} = ${r.q.ans}</strong>
+          <strong>${i + 1}. ${r.q.a} ${r.q.symbol} ${r.q.b} = ${r.q.ans}</strong>
           ${!r.isCorrect ? `<div style="color:var(--error);font-size:0.82rem;">Tvoje odpověď: ${r.chosen ?? '—'}</div>` : ''}
         </div>
         <span class="summary-badge ${r.isCorrect ? 'ok' : 'err'}">${r.isCorrect ? 'Správně' : 'Chyba'}</span>
@@ -154,8 +199,23 @@
     `).join('');
   };
 
-  const checkAnswer = () => {
-    if (state.answered || state.finished || !state.queue.length) return;
+  const handleNext = () => {
+    if (!state.answered || state.finished) return;
+    if (state.index + 1 < state.queue.length) {
+      state.index += 1;
+      renderQuestion();
+    } else {
+      showSummary();
+    }
+  };
+
+  const handleCheckOrNext = () => {
+    if (state.finished || !state.queue.length) return;
+    if (state.answered) {
+      handleNext();
+      return;
+    }
+
     const input = document.getElementById('answerInput');
     const raw = input.value.trim();
     if (raw === '') return;
@@ -168,8 +228,7 @@
 
     input.disabled = true;
     input.classList.add(isCorrect ? 'ok' : 'err');
-    document.getElementById('checkBtn').disabled = true;
-    document.getElementById('nextBtn').disabled = false;
+    document.querySelectorAll('.num-btn').forEach(btn => { btn.disabled = true; });
 
     state.results.push({ q, chosen, isCorrect });
 
@@ -178,26 +237,19 @@
       state.streak += 1;
       PortalCore.recordResult(APP_ID, true);
       fb.className = 'feedback show ok';
-      fb.textContent = `Správně! ${q.a} × ${q.b} = ${q.ans}.`;
+      fb.textContent = `Správně! ${q.a} ${q.symbol} ${q.b} = ${q.ans}. Pro další příklad stiskni znovu Ověřit.`;
     } else {
       state.err += 1;
       state.streak = 0;
       PortalCore.recordResult(APP_ID, false);
       fb.className = 'feedback show err';
-      fb.textContent = `Chyba. Správný výsledek je ${q.a} × ${q.b} = ${q.ans}.`;
+      fb.textContent = `Chyba. Správný výsledek je ${q.a} ${q.symbol} ${q.b} = ${q.ans}. Pro pokračování stiskni znovu Ověřit.`;
     }
+
+    const checkBtn = document.getElementById('checkBtn');
+    checkBtn.textContent = state.index === state.queue.length - 1 ? 'Vyhodnotit' : 'Ověřit';
 
     updateSessionUi();
-  };
-
-  const handleNext = () => {
-    if (!state.answered || state.finished) return;
-    if (state.index + 1 < state.queue.length) {
-      state.index += 1;
-      renderQuestion();
-    } else {
-      showSummary();
-    }
   };
 
   document.getElementById('selectAllTablesBtn').addEventListener('click', () => {
@@ -211,6 +263,21 @@
       const t = Number(btn.dataset.table);
       if (state.selectedTables.has(t)) state.selectedTables.delete(t);
       else state.selectedTables.add(t);
+      startSession();
+    });
+  });
+
+  document.querySelectorAll('.opt-btn[data-op]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const op = btn.dataset.op;
+      if (state.selectedOps.has(op)) {
+        state.selectedOps.delete(op);
+      } else {
+        state.selectedOps.add(op);
+      }
+      if (state.selectedOps.size === 0) {
+        state.selectedOps.add('add');
+      }
       startSession();
     });
   });
@@ -239,13 +306,11 @@
   document.getElementById('answerInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (!state.answered) checkAnswer();
-      else handleNext();
+      handleCheckOrNext();
     }
   });
 
-  document.getElementById('checkBtn').addEventListener('click', checkAnswer);
-  document.getElementById('nextBtn').addEventListener('click', handleNext);
+  document.getElementById('checkBtn').addEventListener('click', handleCheckOrNext);
   document.getElementById('restartBtn').addEventListener('click', startSession);
 
   document.getElementById('nasobVersion').textContent = PAGE_CHANGELOG[0].version;

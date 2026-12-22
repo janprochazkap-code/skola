@@ -250,7 +250,6 @@
         <div class="panel" role="group" aria-label="Výběr násobků">
           <button type="button" class="opt-btn active" id="selectAllTablesBtn">Vše</button>
           <span class="panel-divider" aria-hidden="true"></span>
-          <button type="button" class="opt-btn active" data-table="1">1</button>
           <button type="button" class="opt-btn active" data-table="2">2</button>
           <button type="button" class="opt-btn active" data-table="3">3</button>
           <button type="button" class="opt-btn active" data-table="4">4</button>
@@ -262,11 +261,20 @@
           <button type="button" class="opt-btn active" data-table="10">10</button>
         </div>
 
+        <div class="panel" role="group" aria-label="Operace">
+          <span class="panel-label">Operace:</span>
+          <button type="button" class="opt-btn" data-op="add" title="Sčítání">+</button>
+          <button type="button" class="opt-btn" data-op="sub" title="Odčítání">−</button>
+          <button type="button" class="opt-btn active" data-op="mul" title="Násobení">×</button>
+          <button type="button" class="opt-btn" data-op="div" title="Dělení">÷</button>
+        </div>
+
         <div class="panel" role="group" aria-label="Počet příkladů">
           <span class="panel-label">Délka:</span>
           <button type="button" class="opt-btn active" data-len="5">5</button>
           <button type="button" class="opt-btn" data-len="10">10</button>
           <button type="button" class="opt-btn" data-len="15">15</button>
+          <button type="button" class="opt-btn" data-len="20">20</button>
         </div>
       </div>
 
@@ -279,12 +287,12 @@
 
     <section class="exercise-card">
       <div id="activeExercise">
-        <div class="exercise-meta" id="exerciseMeta">Násobky: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10</div>
+        <div class="exercise-meta" id="exerciseMeta">Násobení • Násobky: 2–10</div>
         <div class="progress-text" id="progressText">Příklad 1 / 5</div>
 
         <div class="math-prompt">
           <span id="factorA">6</span>
-          <span>×</span>
+          <span id="operatorSign">×</span>
           <span id="factorB">7</span>
           <span>=</span>
           <input type="number" inputmode="numeric" id="answerInput" class="answer-input" autocomplete="off" aria-label="Výsledek" />
@@ -307,7 +315,6 @@
 
         <div class="actions">
           <button type="button" class="btn btn-primary" id="checkBtn">Ověřit</button>
-          <button type="button" class="btn btn-secondary" id="nextBtn" disabled>Další příklad</button>
         </div>
 
         <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
@@ -315,7 +322,7 @@
 
       <div class="summary-box" id="summaryBox">
         <div class="summary-header">
-          <div class="exercise-meta" id="summaryTables">Násobky: 1–10</div>
+          <div class="exercise-meta" id="summaryTables">Násobení • Násobky: 2–10</div>
           <h2>Vyhodnocení cvičení</h2>
           <div id="fanfareSlot"></div>
           <div class="summary-score" id="summaryScore">0 / 5 (0 %)</div>
@@ -331,7 +338,7 @@
 
   <footer class="footer">
     <div>
-      <span id="nasobVersion">v1.0.1</span> •
+      <span id="nasobVersion">v1.1.0</span> •
       <a id="nasobChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>
