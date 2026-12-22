@@ -3,6 +3,13 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.3',
+      date: '2026-12-22',
+      changes: [
+        'Fanfára v core.js rozšířena na delší a intenzivnější verzi (akordy, oktávy, filtr a dozvuk).'
+      ]
+    },
+    {
       version: 'v1.0.2',
       date: '2026-12-22',
       changes: [
@@ -147,32 +154,98 @@ const PortalCore = (() => {
       }
       const ctx = sharedAudioCtx;
       const now = ctx.currentTime;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.85, now);
+      master.connect(ctx.destination);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(4800, now + 0.75);
+      filter.frequency.exponentialRampToValueAtTime(2200, now + 2.3);
+      filter.connect(master);
+
+      // Delší, intenzivnější fanfára (~2.3 s): nástup, triumfální akord, mezihra a finální C-dur akord
       const notes = [
-        { freq: 523.25, start: 0.00, dur: 0.14, gain: 0.14 },
-        { freq: 659.25, start: 0.13, dur: 0.14, gain: 0.14 },
-        { freq: 783.99, start: 0.26, dur: 0.18, gain: 0.16 },
-        { freq: 1046.50, start: 0.44, dur: 0.52, gain: 0.18 },
-        { freq: 783.99, start: 0.44, dur: 0.52, gain: 0.06 }
+        // Úvodní nástup (C5 -> E5 -> G5)
+        { freq: 523.25, start: 0.00, dur: 0.20, gain: 0.16, type: 'sawtooth' },
+        { freq: 261.63, start: 0.00, dur: 0.22, gain: 0.14, type: 'triangle' },
+        { freq: 659.25, start: 0.16, dur: 0.20, gain: 0.16, type: 'sawtooth' },
+        { freq: 783.99, start: 0.32, dur: 0.24, gain: 0.18, type: 'sawtooth' },
+        // První vrchol (C6 + kvinta + oktáva)
+        { freq: 523.25, start: 0.52, dur: 0.46, gain: 0.15, type: 'triangle' },
+        { freq: 783.99, start: 0.52, dur: 0.46, gain: 0.12, type: 'sawtooth' },
+        { freq: 1046.50, start: 0.52, dur: 0.48, gain: 0.18, type: 'sawtooth' },
+        // Krátký odpich (G5 -> A5 -> H5)
+        { freq: 783.99, start: 0.96, dur: 0.14, gain: 0.14, type: 'triangle' },
+        { freq: 880.00, start: 1.09, dur: 0.14, gain: 0.15, type: 'triangle' },
+        { freq: 987.77, start: 1.22, dur: 0.16, gain: 0.16, type: 'sawtooth' },
+        // Velkolepé finále (C6 + E6 + G6 + bas C3)
+        { freq: 130.81, start: 1.38, dur: 0.95, gain: 0.22, type: 'triangle' },
+        { freq: 523.25, start: 1.38, dur: 0.95, gain: 0.16, type: 'triangle' },
+        { freq: 1046.50, start: 1.38, dur: 0.98, gain: 0.20, type: 'sawtooth' },
+        { freq: 1318.51, start: 1.44, dur: 0.92, gain: 0.14, type: 'sawtooth' },
+        { freq: 1567.98, start: 1.50, dur: 0.88, gain: 0.13, type: 'triangle' }
       ];
+
       notes.forEach(n => {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
-        osc.type = 'triangle';
+        osc.type = n.type;
         osc.frequency.setValueAtTime(n.freq, now + n.start);
         g.gain.setValueAtTime(0.0001, now + n.start);
         g.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.025);
+        g.gain.setValueAtTime(n.gain * 0.92, now + n.start + Math.max(0.03, n.dur * 0.55));
         g.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(filter);
         osc.start(now + n.start);
-        osc.stop(now + n.start + n.dur + 0.03);
+        osc.stop(now + n.start + n.dur + 0.05);
       });
     } catch (_) {}
   };
 
-  const celebratePerfect = (total, correct) => {
+  const showFanfareGraphics = (containerId = null) => {
+    try {
+      const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+      const layer = document.createElement('div');
+      layer.className = 'confetti-layer';
+      for (let i = 0; i < 48; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.setProperty('--dur', `${1.9 + Math.random() * 1.4}s`);
+        piece.style.setProperty('--delay', `${Math.random() * 0.45}s`);
+        piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 240}px`);
+        piece.style.setProperty('--rot', `${(Math.random() > 0.5 ? 1 : -1) * (540 + Math.random() * 540)}deg`);
+        layer.appendChild(piece);
+      }
+      document.body.appendChild(layer);
+      setTimeout(() => layer.remove(), 3800);
+
+      if (containerId) {
+        const host = document.getElementById(containerId);
+        if (host) {
+          host.innerHTML = `
+            <div class="fanfare-banner" role="status" aria-live="polite">
+              <div class="fanfare-trophy">🏆</div>
+              <div class="fanfare-text">
+                <div class="fanfare-title">Bez chyby! Famózní výkon!</div>
+                <div class="fanfare-sub">100 % úspěšnost – fanfára dohrála do posledního tónu.</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+    } catch (_) {}
+  };
+
+  const celebratePerfect = (total, correct, bannerContainerId = null) => {
     if (total > 0 && correct === total) {
       playFanfare();
+      showFanfareGraphics(bannerContainerId);
       return true;
     }
     return false;
@@ -184,7 +257,7 @@ const PortalCore = (() => {
     renderFooter();
   };
 
-  return { init, changeScale, recordResult, getSummaryStats, playFanfare, celebratePerfect, openChangelog, closeModal };
+  return { init, changeScale, recordResult, getSummaryStats, playFanfare, showFanfareGraphics, celebratePerfect, openChangelog, closeModal };
 })();
 
 document.addEventListener('DOMContentLoaded', PortalCore.init);

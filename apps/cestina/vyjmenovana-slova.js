@@ -86,6 +86,8 @@ const renderCurrentQuestion = () => {
 
   document.getElementById('activeExercise').style.display = 'block';
   document.getElementById('summaryBox').classList.remove('show');
+  const fanfareSlot = document.getElementById('fanfareSlot');
+  if (fanfareSlot) fanfareSlot.innerHTML = '';
 
   const pool = WORDS.filter(w => state.selectedCons.has(w.cons));
   if (!pool.length) {
@@ -140,7 +142,7 @@ const showSummary = () => {
   const total = state.results.length;
   const correctCount = state.results.filter(r => r.isCorrect).length;
   const pct = total ? Math.round((correctCount / total) * 100) : 0;
-  PortalCore.celebratePerfect(total, correctCount);
+  PortalCore.celebratePerfect(total, correctCount, 'fanfareSlot');
 
   document.getElementById('summaryScore').textContent = `${correctCount} / ${total} (${pct} %)`;
   let verdict = 'Ještě to chce potrénovat – zkus cvičení zopakovat.';
@@ -256,6 +258,13 @@ document.addEventListener('keydown', (e) => {
 });
 
 const PAGE_CHANGELOG = [
+  {
+    version: 'v1.10.5',
+    date: '2026-12-22',
+    changes: [
+      'Napojeno grafické zobrazení fanfáry (banner + konfety) při 100 % úspěšnosti.'
+    ]
+  },
   {
     version: 'v1.10.4',
     date: '2026-12-22',
