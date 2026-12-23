@@ -1,0 +1,31 @@
+vygeneruj mi nejaky diktat na procvicovani vyjmenovanych slov aby mel minimalne 500 slov
+
+odstran vsechna slova kde neni "i", "y", "í", "ý" a ignoruj velka a mala pismena. Takze velka pismena ze seznamu take ponech
+ostran duplicitini slova
+odtsran slova kde je "i", "y", "í", "ý" po pismenech ktera nejsou vyjmenovana.
+ostran slava ktera maji jen jedno nebo dve pismena
+kazde slovo dej na samotny radek
+
+pridej ke kazdemu slovu "{ cons: '', before: '', after: '', ans: '', sentence: '', hint: '' }" a to tak ze tato veta bude prvni a ono slovo pod ni a pak volna radka
+
+Ignoruj zde velka a mala pismena. pokud je tam slovo ktere ma vice i, y, í, ý, pouzij pouze jedno i, y, í, ý. ostatni i, y, í, ý ignoruj. 
+
+zapamatuj si pismeno, se kterym budes pracovat.
+
+do '' za cons: dej pismeno ktere je bezprostredne pred i, y, í, ý a udelej znej velke pismeno kdyz je male.
+do '' za before: dej cast slova pred tim pismenem i, y, í, ý, ale bez toho pismena i, y, í, ý,.
+do '' za after: dej cast slova ktera je za i, y, í, ý, ale bez toho pismena i, y, í, ý,
+do '' za ans: dej to pismeno, ktere sis zapamatoval
+odstran cele radny zacinajici "{ cons:" kde v '' za cons: neni pismeno b,l,m,p,s,v,z. Ignoruj zde velka a mala pismena.
+ostran take slova ktera jsou tesne pod tim a zaroven prazdne radky tak, aby tam vzdy byla pouze jedna prazdna radka.
+do '' za sentence: vymysli nejakou peknou vetu, ktera bude davat napovedu k danemu slovu. To slovo tam MUSI byt obsazeno, ale to zapamatovane pismeno nahrad '_'. Neni nutne, aby to slovo bylo v puvodnim tvaru, jen to musi davat smysl a byt to napovedou. Zaroven ta veta nesmi mit vice jak  slov.
+do '' za hint: pridej vysvetleni, proc se zde pise to zapamatovane pismeno. Zda jde o vyjmenovane slovo, pribozne, neni zda to neni vyjmenovane slovo. To vysvetleni nesmi byt delsi jak  slov.
+
+Proved kontrolu
+zkontroluj, zda vsechny vety v '' za sentence: a hint: davaji opravdu smysl.
+zkontroluj, zda kdyz spojit obsah '' za before: + ans: + after: je to slovo
+POkud najdes chybu nebo ne, dej mi vedet a pak to opravime spolu, ci budeme spolu pokracovat
+---
+Zda chcete odstranit **řádky se samotnými slovy** pod objekty, abyste měl čisté pole pro kopírování do kódu
+---
+Udelej export do txt
