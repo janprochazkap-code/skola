@@ -185,6 +185,13 @@
     }
     .summary-badge.ok { background: var(--success-bg); color: var(--success); }
     .summary-badge.err { background: var(--error-bg); color: var(--error); }
+    .selected-info {
+      flex-basis: 100%;
+      margin-top: 0.45rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -241,6 +248,7 @@
 
         <div class="actions">
           <button type="button" class="btn btn-primary btn-compact" id="checkBtn">Ověřit</button>
+          <div class="selected-info" id="selectedNumbersInfo">(vybráno vše)</div>
         </div>
 
         <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
@@ -263,7 +271,7 @@
 
   <footer class="footer">
     <div>
-      <span id="scitVersion">v1.1.3</span> •
+      <span id="scitVersion">v1.1.4</span> •
       <a id="scitChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>
@@ -280,6 +288,6 @@
   </div>
 
   <script src="../../core.js?v=1.0.7"></script>
-  <script src="./scitani.js?v=1.1.3"></script>
+  <script src="./scitani.js?v=1.1.4"></script>
 </body>
 </html>

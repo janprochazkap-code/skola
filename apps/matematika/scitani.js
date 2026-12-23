@@ -16,6 +16,13 @@
 
   const PAGE_CHANGELOG = [
     {
+      version: 'v1.1.4',
+      date: '2026-12-23',
+      changes: [
+        'Pod tlačítko Ověřit přidána informace v závorce o vybraných číslech (včetně vždy aktivních 1, 2, 3 při částečném výběru).'
+      ]
+    },
+    {
       version: 'v1.1.3',
       date: '2026-12-23',
       changes: [
@@ -86,6 +93,17 @@
       const len = Number(btn.getAttribute('data-len'));
       btn.classList.toggle('active', len === state.sessionLength);
     });
+
+    const infoEl = $('selectedNumbersInfo');
+    if (infoEl) {
+      if (isAllSelected()) {
+        infoEl.textContent = '(vybráno vše)';
+      } else {
+        const selected = ALL_TABLES.filter(t => state.selectedTables.has(t));
+        const combined = Array.from(new Set([...selected, ...FALLBACK_TABLES])).sort((a, b) => a - b);
+        infoEl.textContent = `(vybráno: ${combined.join(', ')})`;
+      }
+    }
   };
 
   const clearFeedback = () => {
