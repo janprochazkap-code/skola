@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sčítání – Školní Portál</title>
+  <title>Sčítání a odčítání – Školní Portál</title>
   <link rel="stylesheet" href="../../style.css" />
   <style>
     .app-title {
@@ -191,7 +191,7 @@
   <header class="header-top">
     <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
       <a href="../../index.html" class="brand">← Domů</a>
-      <h1 class="app-title">➕ Sčítání</h1>
+      <h1 class="app-title">➕ Sčítání a odčítání</h1>
     </div>
     <div class="header-controls"></div>
   </header>
@@ -199,11 +199,9 @@
   <main class="container">
     <div class="app-toolbar">
       <div class="toolbar-left">
-        <div class="panel" role="group" aria-label="Výběr násobků">
+        <div class="panel" role="group" aria-label="Výběr čísel">
           <button type="button" class="opt-btn active" id="selectAllTablesBtn">Vše</button>
           <span class="panel-divider" aria-hidden="true"></span>
-          <button type="button" class="opt-btn active" data-table="2">2</button>
-          <button type="button" class="opt-btn active" data-table="3">3</button>
           <button type="button" class="opt-btn active" data-table="4">4</button>
           <button type="button" class="opt-btn active" data-table="5">5</button>
           <button type="button" class="opt-btn active" data-table="6">6</button>
@@ -213,10 +211,12 @@
           <button type="button" class="opt-btn active" data-table="10">10</button>
         </div>
 
-        <div class="panel" role="group" aria-label="Operace a počet příkladů">
-          <span class="panel-label">Oper.</span>
-          <button type="button" class="opt-btn active" data-op="add" aria-label="Sčítání" title="Sčítání">+</button>
-          <button type="button" class="opt-btn" data-op="sub" aria-label="Odčítání" title="Odčítání">−</button>
+        <div class="panel" role="group" aria-label="Maximální výsledek a počet příkladů">
+          <span class="panel-label">Max:</span>
+          <button type="button" class="opt-btn" data-max="50">50</button>
+          <button type="button" class="opt-btn active" data-max="100">100</button>
+          <button type="button" class="opt-btn" data-max="200">200</button>
+          <button type="button" class="opt-btn" data-max="0">Bez omezení</button>
           <span class="panel-divider" aria-hidden="true"></span>
           <button type="button" class="opt-btn active" data-len="5">5</button>
           <button type="button" class="opt-btn" data-len="10">10</button>
@@ -260,7 +260,7 @@
 
   <footer class="footer">
     <div>
-      <span id="scitVersion">v1.0.0</span> •
+      <span id="scitVersion">v1.1.0</span> •
       <a id="scitChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>
@@ -276,7 +276,7 @@
     </div>
   </div>
 
-  <script src="../../core.js?v=1.0.6"></script>
-  <script src="./scitani.js?v=1.0.0"></script>
+  <script src="../../core.js?v=1.0.7"></script>
+  <script src="./scitani.js?v=1.1.0"></script>
 </body>
 </html>

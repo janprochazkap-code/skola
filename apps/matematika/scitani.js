@@ -1,11 +1,11 @@
 (() => {
   const APP_ID = 'math_scitani';
-  const ALL_TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
-  const OP_ORDER = ['add', 'sub'];
+  const ALL_TABLES = [4, 5, 6, 7, 8, 9, 10];
+  const FALLBACK_TABLES = [1, 2, 3];
 
   const state = {
     selectedTables: new Set(ALL_TABLES),
-    selectedOps: new Set(['add']),
+    maxResult: 100,
     sessionLength: 5,
     queue: [],
     index: 0,
@@ -16,12 +16,20 @@
 
   const PAGE_CHANGELOG = [
     {
+      version: 'v1.1.0',
+      date: '2026-12-23',
+      changes: [
+        'Nadpis změněn na „Sčítání a odčítání“.',
+        'Odstraněno tlačítko výběru operací – vždy se kombinuje sčítání i odečítání.',
+        'Z výběru čísel odstraněna 1, 2, 3; pokud není nic zaškrtnuto, počítá se s čísly 1, 2, 3.',
+        'Přidán výběr maximálního výsledku: 50, 100, 200 a Bez omezení.'
+      ]
+    },
+    {
       version: 'v1.0.0',
       date: '2026-12-23',
       changes: [
-        'Nová aplikace Sčítání vytvořená jako klon Násobilky (pouze sčítání + a odčítání −).',
-        'Odstraněna numerická klávesnice.',
-        'Po správném ověření tlačítko přepne na „Další úkol“ (u posledního příkladu na „Vyhodnotit“).'
+        'Nová aplikace Sčítání vytvořená jako klon Násobilky (pouze sčítání + a odčítání −).'
       ]
     }
   ];
@@ -31,12 +39,7 @@
 
   const getActiveTables = () => {
     const list = ALL_TABLES.filter(t => state.selectedTables.has(t));
-    return list.length ? list : [1];
-  };
-
-  const getActiveOps = () => {
-    const list = OP_ORDER.filter(op => state.selectedOps.has(op));
-    return list.length ? list : ['add'];
+    return list.length ? list : FALLBACK_TABLES;
   };
 
   const syncControls = () => {
@@ -48,9 +51,9 @@
       btn.classList.toggle('active', state.selectedTables.has(t));
     });
 
-    document.querySelectorAll('.opt-btn[data-op]').forEach(btn => {
-      const op = btn.getAttribute('data-op');
-      btn.classList.toggle('active', state.selectedOps.has(op));
+    document.querySelectorAll('.opt-btn[data-max]').forEach(btn => {
+      const maxVal = Number(btn.getAttribute('data-max'));
+      btn.classList.toggle('active', maxVal === state.maxResult);
     });
 
     document.querySelectorAll('.opt-btn[data-len]').forEach(btn => {
@@ -68,18 +71,22 @@
 
   const buildQueue = () => {
     const tables = getActiveTables();
-    const ops = getActiveOps();
+    const maxRes = state.maxResult > 0 ? state.maxResult : 500;
     const queue = [];
+
     for (let i = 0; i < state.sessionLength; i++) {
-      const op = ops[randInt(0, ops.length - 1)];
+      const op = Math.random() < 0.5 ? 'add' : 'sub';
       const t = tables[randInt(0, tables.length - 1)];
-      const k = randInt(1, 10);
+
       if (op === 'add') {
-        const a = t * k;
-        const b = randInt(1, 20);
+        const maxA = Math.max(1, maxRes - 1);
+        const a = Math.min(t * randInt(1, 10), maxA);
+        const remaining = Math.max(1, maxRes - a);
+        const b = randInt(1, Math.min(20, remaining));
         queue.push({ op, symbol: '+', a, b, ans: a + b });
       } else {
-        const a = Math.max(t * k, randInt(10, 100));
+        const minA = Math.min(maxRes, Math.max(t + 1, 10));
+        const a = randInt(minA, maxRes);
         const b = Math.min(t, a - 1);
         queue.push({ op, symbol: '−', a, b, ans: a - b });
       }
@@ -119,9 +126,6 @@
   };
 
   const startSession = () => {
-    if (state.selectedOps.size === 0) {
-      state.selectedOps.add('add');
-    }
     syncControls();
     state.index = 0;
     state.results = [];
@@ -246,14 +250,13 @@
       });
     });
 
-    document.querySelectorAll('.opt-btn[data-op]').forEach(btn => {
+    document.querySelectorAll('.opt-btn[data-max]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const op = btn.getAttribute('data-op');
-        if (!op) return;
-        if (state.selectedOps.has(op)) state.selectedOps.delete(op);
-        else state.selectedOps.add(op);
-        if (state.selectedOps.size === 0) state.selectedOps.add('add');
-        startSession();
+        const maxVal = Number(btn.getAttribute('data-max'));
+        if (!Number.isNaN(maxVal)) {
+          state.maxResult = maxVal;
+          startSession();
+        }
       });
     });
 

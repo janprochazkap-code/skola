@@ -3,6 +3,13 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.7',
+      date: '2026-12-23',
+      changes: [
+        'Aplikace Sčítání a odčítání upravena: výběr maximálního výsledku (50, 100, 200, Bez omezení), odstraněny volby operací a čísla 1, 2, 3.'
+      ]
+    },
+    {
       version: 'v1.0.6',
       date: '2026-12-23',
       changes: [
