@@ -16,6 +16,13 @@
 
   const PAGE_CHANGELOG = [
     {
+      version: 'v1.1.2',
+      date: '2026-12-23',
+      changes: [
+        'Upraveno generování příkladů tak, aby výsledek (součet i rozdíl) nebyl nikdy menší než 0.'
+      ]
+    },
+    {
       version: 'v1.1.1',
       date: '2026-12-23',
       changes: [
@@ -89,18 +96,18 @@
       const op = Math.random() < 0.5 ? 'add' : 'sub';
 
       if (allMode) {
-        // Při "Vše" se příklady řídí hlavně maximální hodnotou součtu/rozdílu
+        // Při "Vše" se příklady řídí hlavně maximální hodnotou součtu/rozdílu, výsledek >= 0
         if (op === 'add') {
-          const a = randInt(1, Math.max(1, maxRes - 1));
-          const b = randInt(1, Math.max(1, maxRes - a));
+          const a = randInt(0, maxRes);
+          const b = randInt(0, maxRes - a);
           queue.push({ op, symbol: '+', a, b, ans: a + b });
         } else {
-          const a = randInt(2, maxRes);
-          const b = randInt(1, a - 1);
+          const a = randInt(0, maxRes);
+          const b = randInt(0, a);
           queue.push({ op, symbol: '−', a, b, ans: a - b });
         }
       } else {
-        // Při výběru konkrétních čísel (nebo fallback 1, 2, 3) se používají pouze tato čísla
+        // Při výběru konkrétních čísel (nebo fallback 1, 2, 3) se používají pouze tato čísla, výsledek >= 0
         let a = tables[randInt(0, tables.length - 1)];
         let b = tables[randInt(0, tables.length - 1)];
 
@@ -108,7 +115,8 @@
           queue.push({ op, symbol: '+', a, b, ans: a + b });
         } else {
           if (b > a) [a, b] = [b, a];
-          queue.push({ op, symbol: '−', a, b, ans: a - b });
+          const ans = a - b;
+          queue.push({ op, symbol: '−', a, b, ans: Math.max(0, ans) });
         }
       }
     }
