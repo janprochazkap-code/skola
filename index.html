@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Školní Portál</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header-top">
+    <a href="index.html" class="brand">📚 Školní Portál</a>
+    <div class="header-controls">
+      <div class="scale-control" aria-label="Velikost písma">
+        <button type="button" onclick="PortalCore.changeScale(-5)">A-</button>
+        <span id="scaleValue">100 %</span>
+        <button type="button" onclick="PortalCore.changeScale(5)">A+</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="subject-nav" id="subjectNav">
+    <button class="subject-tab active" data-subject="all">Vše</button>
+    <button class="subject-tab" data-subject="matematika">Matematika</button>
+    <button class="subject-tab" data-subject="cestina">Český jazyk</button>
+    <button class="subject-tab" data-subject="anglictina">Angličtina</button>
+    <button class="subject-tab" data-subject="prvouka">Prvouka</button>
+  </nav>
+
+  <main class="container">
+    <h2 class="section-title" id="sectionTitle">Všechny předměty</h2>
+    <section class="apps-grid" id="appsGrid"></section>
+
+    <section class="stats-wrapper">
+      <h2 class="section-title">Statistiky</h2>
+      <div class="stats-section">
+      <div class="stats-group">
+        <h3>Dnes</h3>
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">Úspěšnost</div>
+            <div class="kpi-value success" id="todayRate">0 %</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Úlohy / Chyby</div>
+            <div class="kpi-value" id="todayCounts">0 / 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-group">
+        <h3>Celkové</h3>
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">Úspěšnost</div>
+            <div class="kpi-value success" id="totalRate">0 %</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Úlohy / Chyby</div>
+            <div class="kpi-value" id="totalCounts">0 / 0</div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <span id="appVersion">v1.0.8</span> •
+      <a onclick="PortalCore.openChangelog()">Changelog</a>
+    </div>
+    <div>© 2026</div>
+  </footer>
+
+  <div class="modal-backdrop" id="changelogModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Historie změn</h3>
+        <button class="modal-close" onclick="PortalCore.closeModal('changelogModal')">&times;</button>
+      </div>
+      <div id="changelogList"></div>
+    </div>
+  </div>
+
+  <script src="core.js?v=1.0.8"></script>
+  <script>
+    const APPS = [
+      { id: 'math_zlomky', subject: 'matematika', title: '🍕 Zlomky', desc: 'Sčítání, odčítání a krácení zlomků.', url: 'apps/matematika/zlomky.html', ready: true },
+      { id: 'math_nasobeni_deleni', subject: 'matematika', title: '✖️ Násobení a dělení', desc: 'Násobení a dělení s rychlým ověřením.', url: 'apps/matematika/nasobeni-deleni.html', ready: true },
+      { id: 'math_scitani', subject: 'matematika', title: '➕ Sčítání a odčítání', desc: 'Sčítání a odčítání s rychlým ověřením.', url: 'apps/matematika/scitani.html', ready: true },
+      { id: 'math_rovnice', subject: 'matematika', title: '⚖️ Jednoduché rovnice', desc: 'Výpočet neznámé x.', url: '#', ready: false },
+      { id: 'cz_shoda', subject: 'cestina', title: '✍️ Shoda podmětu', desc: 'i / y v koncovkách příčestí minulého.', url: '#', ready: false },
+      { id: 'cz_vyjmenovana', subject: 'cestina', title: '📖 Vyjmenovaná slova', desc: 'Procvičování po všech souhláskách.', url: 'apps/cestina/vyjmenovana-slova.html', ready: true },
+      { id: 'en_tenses', subject: 'anglictina', title: '🇬🇧 Časy sloves', desc: 'Present Simple vs. Continuous.', url: '#', ready: false },
+      { id: 'en_vocab', subject: 'anglictina', title: '🗣️ Slovíčka', desc: 'Překlady z okruhů 2. stupně.', url: '#', ready: false },
+      { id: 'prv_map', subject: 'prvouka', title: '🗺️ Kraje ČR', desc: 'Přiřazování krajských měst.', url: '#', ready: false },
+      { id: 'prv_nature', subject: 'prvouka', title: '🌿 Potravní řetězec', desc: 'Vztahy v ekosystému.', url: '#', ready: false }
+    ];
+
+    const TITLES = {
+      all: 'Všechny předměty',
+      matematika: 'Matematika',
+      cestina: 'Český jazyk',
+      anglictina: 'Angličtina',
+      prvouka: 'Prvouka'
+    };
+
+    const render = (subject = 'all') => {
+      const filtered = subject === 'all' ? APPS : APPS.filter(a => a.subject === subject);
+      document.getElementById('sectionTitle').textContent = TITLES[subject] || 'Předmět';
+
+      document.getElementById('appsGrid').innerHTML = filtered.map(app => `
+        <article class="app-card">
+          <div class="app-card-header">
+            <strong>${app.title}</strong>
+            <span class="badge">${app.ready ? 'Dostupné' : 'Připravujeme'}</span>
+          </div>
+          <p>${app.desc}</p>
+          ${app.ready
+            ? `<a href="${app.url}" class="btn btn-primary">Spustit</a>`
+            : `<button class="btn btn-secondary" disabled>Nedostupné</button>`
+          }
+        </article>
+      `).join('');
+
+      const ids = subject === 'all' ? null : filtered.map(a => a.id);
+      const stats = PortalCore.getSummaryStats(ids);
+      document.getElementById('todayRate').textContent = `${stats.today.rate} %`;
+      document.getElementById('todayCounts').textContent = `${stats.today.ok + stats.today.err} / ${stats.today.err}`;
+      document.getElementById('totalRate').textContent = `${stats.total.rate} %`;
+      document.getElementById('totalCounts').textContent = `${stats.total.ok + stats.total.err} / ${stats.total.err}`;
+    };
+
+    document.getElementById('subjectNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('.subject-tab');
+      if (!btn) return;
+      document.querySelectorAll('.subject-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render(btn.dataset.subject);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => render('all'));
+  </script>
+</body>
+</html>
