@@ -16,6 +16,13 @@
 
   const PAGE_CHANGELOG = [
     {
+      version: 'v1.1.3',
+      date: '2026-12-23',
+      changes: [
+        'Pokud je vybráno pouze jedno číslo (nebo žádné), čísla 1, 2, 3 zůstávají v poolu pro sčítání a odčítání (s ohledem na max. výsledek).'
+      ]
+    },
+    {
       version: 'v1.1.2',
       date: '2026-12-23',
       changes: [
@@ -57,7 +64,9 @@
 
   const getActiveTables = () => {
     const list = ALL_TABLES.filter(t => state.selectedTables.has(t));
-    return list.length ? list : FALLBACK_TABLES;
+    if (list.length === 0) return FALLBACK_TABLES;
+    if (list.length === 1) return Array.from(new Set([...list, ...FALLBACK_TABLES]));
+    return list;
   };
 
   const syncControls = () => {
@@ -107,11 +116,22 @@
           queue.push({ op, symbol: '−', a, b, ans: a - b });
         }
       } else {
-        // Při výběru konkrétních čísel (nebo fallback 1, 2, 3) se používají pouze tato čísla, výsledek >= 0
-        let a = tables[randInt(0, tables.length - 1)];
-        let b = tables[randInt(0, tables.length - 1)];
+        // Při výběru konkrétních čísel (při 1 vybraném čísle včetně 1, 2, 3; při 0 pouze 1, 2, 3)
+        const pool = tables.filter(n => n <= maxRes);
+        const candidates = pool.length ? pool : tables;
+        let a = candidates[randInt(0, candidates.length - 1)];
+        let b = candidates[randInt(0, candidates.length - 1)];
 
         if (op === 'add') {
+          if (a + b > maxRes) {
+            const smaller = candidates.filter(n => n <= Math.max(0, maxRes - a));
+            if (smaller.length) {
+              b = smaller[randInt(0, smaller.length - 1)];
+            } else {
+              a = Math.min(a, maxRes);
+              b = 0;
+            }
+          }
           queue.push({ op, symbol: '+', a, b, ans: a + b });
         } else {
           if (b > a) [a, b] = [b, a];
