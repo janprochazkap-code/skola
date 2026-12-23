@@ -16,6 +16,15 @@
 
   const PAGE_CHANGELOG = [
     {
+      version: 'v1.1.1',
+      date: '2026-12-23',
+      changes: [
+        'Délka 5 a 10 přesunuta do samostatného panelu s popiskem „Délka:“.',
+        'Pokud jsou zaškrtnuta pouze některá čísla (nebo žádné -> 1, 2, 3), oba členy příkladu jsou vybírány pouze z těchto čísel.',
+        'Pokud je zaškrtnuto „Vše“, příklady se generují primárně podle zvolené maximální hodnoty součtu/rozdílu.'
+      ]
+    },
+    {
       version: 'v1.1.0',
       date: '2026-12-23',
       changes: [
@@ -37,14 +46,15 @@
   const $ = (id) => document.getElementById(id);
   const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
+  const isAllSelected = () => ALL_TABLES.every(t => state.selectedTables.has(t));
+
   const getActiveTables = () => {
     const list = ALL_TABLES.filter(t => state.selectedTables.has(t));
     return list.length ? list : FALLBACK_TABLES;
   };
 
   const syncControls = () => {
-    const allSelected = ALL_TABLES.every(t => state.selectedTables.has(t));
-    $('selectAllTablesBtn')?.classList.toggle('active', allSelected);
+    $('selectAllTablesBtn')?.classList.toggle('active', isAllSelected());
 
     document.querySelectorAll('.opt-btn[data-table]').forEach(btn => {
       const t = Number(btn.getAttribute('data-table'));
@@ -70,25 +80,36 @@
   };
 
   const buildQueue = () => {
+    const allMode = isAllSelected();
     const tables = getActiveTables();
     const maxRes = state.maxResult > 0 ? state.maxResult : 500;
     const queue = [];
 
     for (let i = 0; i < state.sessionLength; i++) {
       const op = Math.random() < 0.5 ? 'add' : 'sub';
-      const t = tables[randInt(0, tables.length - 1)];
 
-      if (op === 'add') {
-        const maxA = Math.max(1, maxRes - 1);
-        const a = Math.min(t * randInt(1, 10), maxA);
-        const remaining = Math.max(1, maxRes - a);
-        const b = randInt(1, Math.min(20, remaining));
-        queue.push({ op, symbol: '+', a, b, ans: a + b });
+      if (allMode) {
+        // Při "Vše" se příklady řídí hlavně maximální hodnotou součtu/rozdílu
+        if (op === 'add') {
+          const a = randInt(1, Math.max(1, maxRes - 1));
+          const b = randInt(1, Math.max(1, maxRes - a));
+          queue.push({ op, symbol: '+', a, b, ans: a + b });
+        } else {
+          const a = randInt(2, maxRes);
+          const b = randInt(1, a - 1);
+          queue.push({ op, symbol: '−', a, b, ans: a - b });
+        }
       } else {
-        const minA = Math.min(maxRes, Math.max(t + 1, 10));
-        const a = randInt(minA, maxRes);
-        const b = Math.min(t, a - 1);
-        queue.push({ op, symbol: '−', a, b, ans: a - b });
+        // Při výběru konkrétních čísel (nebo fallback 1, 2, 3) se používají pouze tato čísla
+        let a = tables[randInt(0, tables.length - 1)];
+        let b = tables[randInt(0, tables.length - 1)];
+
+        if (op === 'add') {
+          queue.push({ op, symbol: '+', a, b, ans: a + b });
+        } else {
+          if (b > a) [a, b] = [b, a];
+          queue.push({ op, symbol: '−', a, b, ans: a - b });
+        }
       }
     }
     return queue;
@@ -236,8 +257,7 @@
 
   const initEvents = () => {
     $('selectAllTablesBtn')?.addEventListener('click', () => {
-      const allSelected = ALL_TABLES.every(t => state.selectedTables.has(t));
-      state.selectedTables = allSelected ? new Set() : new Set(ALL_TABLES);
+      state.selectedTables = isAllSelected() ? new Set() : new Set(ALL_TABLES);
       startSession();
     });
 
