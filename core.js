@@ -3,6 +3,13 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.9',
+      date: '2026-12-24',
+      changes: [
+        'Aktivována aplikace Kraje ČR (Přiřazování krajských měst) v sekci Prvouka.'
+      ]
+    },
+    {
       version: 'v1.0.8',
       date: '2026-12-23',
       changes: [

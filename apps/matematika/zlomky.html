@@ -34,11 +34,6 @@
   <header class="header-top">
     <a href="../../index.html" class="brand">← Zpět na portál</a>
     <div class="header-controls">
-      <div class="scale-control" aria-label="Velikost písma">
-        <button type="button" onclick="PortalCore.changeScale(-5)">A-</button>
-        <span id="scaleValue">100 %</span>
-        <button type="button" onclick="PortalCore.changeScale(5)">A+</button>
-      </div>
     </div>
   </header>
 
@@ -71,8 +66,8 @@
 
   <footer class="footer">
     <div>
-      <span id="appVersion">v1.0.0</span> •
-      <a onclick="PortalCore.openChangelog()">Changelog</a>
+      <span id="zlomkyVersion">v1.1.0</span> •
+      <a id="zlomkyChangelogLink">Changelog</a>
     </div>
     <div>© 2026</div>
   </footer>
@@ -213,6 +208,28 @@
       document.getElementById('equationArea').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); state.answered ? nextTask() : checkAnswer(); }
       });
+
+
+      const PAGE_CHANGELOG = [
+        {
+          version: 'v1.1.0',
+          date: '2026-12-21',
+          changes: [
+            'Odstraněno ovládání velikosti písma z hlavičky podstránky (řídí ho hlavní portál).',
+            'Přidán vlastní changelog podstránky Zlomky.'
+          ]
+        },
+        {
+          version: 'v1.0.0',
+          date: '2026-12-21',
+          changes: [
+            'Sčítání zlomků a krácení na základní tvar (včetně režimu Mix).',
+            'Nápověda, kontrola ekvivalentních zlomků a ukládání statistik do PortalCore.'
+          ]
+        }
+      ];
+      document.getElementById('zlomkyVersion').textContent = PAGE_CHANGELOG[0].version;
+      document.getElementById('zlomkyChangelogLink').addEventListener('click', () => PortalCore.openChangelog(PAGE_CHANGELOG));
 
       document.addEventListener('DOMContentLoaded', () => { updateSessionUi(); nextTask(); });
     })();
