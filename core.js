@@ -3,6 +3,13 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.11',
+      date: '2026-12-24',
+      changes: [
+        'Na hlavní stránce přidán čistě textový popisek kategorie (varianta 2) nad názvem každé aplikace.'
+      ]
+    },
+    {
       version: 'v1.0.10',
       date: '2026-12-24',
       changes: [

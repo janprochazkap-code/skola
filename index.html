@@ -66,7 +66,7 @@
 
   <footer class="footer">
     <div>
-      <span id="appVersion">v1.0.10</span> •
+      <span id="appVersion">v1.0.11</span> •
       <a onclick="PortalCore.openChangelog()">Changelog</a>
     </div>
     <div>© 2026</div>
@@ -82,7 +82,7 @@
     </div>
   </div>
 
-  <script src="core.js?v=1.0.10"></script>
+  <script src="core.js?v=1.0.11"></script>
   <script>
     const APPS = [
       { id: 'math_zlomky', subject: 'matematika', title: '🍕 Zlomky', desc: 'Sčítání, odčítání a krácení zlomků.', url: 'apps/matematika/zlomky.html', ready: true },
@@ -113,7 +113,10 @@
       document.getElementById('appsGrid').innerHTML = filtered.map(app => `
         <article class="app-card">
           <div class="app-card-header">
-            <strong>${app.title}</strong>
+            <div>
+              <div class="app-category">${TITLES[app.subject] || app.subject}</div>
+              <strong>${app.title}</strong>
+            </div>
             <span class="badge">${app.ready ? 'Dostupné' : 'Připravujeme'}</span>
           </div>
           <p>${app.desc}</p>
