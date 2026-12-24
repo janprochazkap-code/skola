@@ -3,6 +3,14 @@ const PortalCore = (() => {
 
   const CHANGELOG = [
     {
+      version: 'v1.0.12',
+      date: '2026-12-24',
+      changes: [
+        'Přidány nové aplikace ze sekce Matematika (Zaokrouhlování čísel, Jednotky a převody, Porovnávání zlomků, Obsah a obvod, Mocniny a odmocniny).',
+        'Z hlavní stránky odstraněny nepřipravené (neexistující) aplikace.'
+      ]
+    },
+    {
       version: 'v1.0.11',
       date: '2026-12-24',
       changes: [

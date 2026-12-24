@@ -66,7 +66,7 @@
 
   <footer class="footer">
     <div>
-      <span id="appVersion">v1.0.11</span> •
+      <span id="appVersion">v1.0.12</span> •
       <a onclick="PortalCore.openChangelog()">Changelog</a>
     </div>
     <div>© 2026</div>
@@ -82,20 +82,20 @@
     </div>
   </div>
 
-  <script src="core.js?v=1.0.11"></script>
+  <script src="core.js?v=1.0.12"></script>
   <script>
     const APPS = [
       { id: 'math_zlomky', subject: 'matematika', title: '🍕 Zlomky', desc: 'Sčítání, odčítání a krácení zlomků.', url: 'apps/matematika/zlomky.html', ready: true },
+      { id: 'math_porovnani_zlomku', subject: 'matematika', title: '⚖️ Porovnávání zlomků', desc: 'Znaménka <, >, = a převod na desetinná čísla.', url: 'apps/matematika/porovnavani-zlomku.html', ready: true },
       { id: 'math_nasobeni_deleni', subject: 'matematika', title: '✖️ Násobení a dělení', desc: 'Násobení a dělení s rychlým ověřením.', url: 'apps/matematika/nasobeni-deleni.html', ready: true },
       { id: 'math_scitani', subject: 'matematika', title: '➕ Sčítání a odčítání', desc: 'Sčítání a odčítání s rychlým ověřením.', url: 'apps/matematika/scitani.html', ready: true },
-      { id: 'math_rovnice', subject: 'matematika', title: '⚖️ Jednoduché rovnice', desc: 'Výpočet neznámé x.', url: '#', ready: false },
-      { id: 'cz_shoda', subject: 'cestina', title: '✍️ Shoda podmětu', desc: 'i / y v koncovkách příčestí minulého.', url: '#', ready: false },
+      { id: 'math_zaokrouhlovani', subject: 'matematika', title: '🔢 Zaokrouhlování čísel', desc: 'Desítky, stovky, tisíce a desetinná místa.', url: 'apps/matematika/zaokrouhlovani.html', ready: true },
+      { id: 'math_prevody', subject: 'matematika', title: '📏 Jednotky a převody', desc: 'Délka, hmotnost a čas s ověřením přes Enter.', url: 'apps/matematika/prevody-jednotek.html', ready: true },
+      { id: 'math_obsah_obvod', subject: 'matematika', title: '📐 Obsah a obvod', desc: 'Čtverec a obdélník s rychlým výpočtem.', url: 'apps/matematika/obsah-obvod.html', ready: true },
+      { id: 'math_mocniny', subject: 'matematika', title: '²√ Mocniny a odmocniny', desc: 'Druhé a třetí mocniny a malé odmocniny.', url: 'apps/matematika/mocniny-odmocniny.html', ready: true },
       { id: 'cz_vyjmenovana', subject: 'cestina', title: '📖 Vyjmenovaná slova', desc: 'Procvičování po všech souhláskách.', url: 'apps/cestina/vyjmenovana-slova.html', ready: true },
-      { id: 'en_tenses', subject: 'anglictina', title: '🇬🇧 Časy sloves', desc: 'Present Simple vs. Continuous.', url: '#', ready: false },
-      { id: 'en_vocab', subject: 'anglictina', title: '🗣️ Slovíčka', desc: 'Překlady z okruhů 2. stupně.', url: '#', ready: false },
       { id: 'prv_map', subject: 'prvouka', title: '🗺️ Kraje ČR', desc: 'Přiřazování krajských měst.', url: 'apps/prvouka/kraje.html', ready: true },
-      { id: 'prv_districts', subject: 'prvouka', title: '🏙️ Okresní města', desc: 'Přiřazování okresních měst.', url: 'apps/prvouka/okresy.html', ready: true },
-      { id: 'prv_nature', subject: 'prvouka', title: '🌿 Potravní řetězec', desc: 'Vztahy v ekosystému.', url: '#', ready: false }
+      { id: 'prv_districts', subject: 'prvouka', title: '🏙️ Okresní města', desc: 'Přiřazování okresních měst.', url: 'apps/prvouka/okresy.html', ready: true }
     ];
 
     const TITLES = {
