@@ -13,9 +13,7 @@ const state = {
   results: [],
   answered: false,
   finished: false,
-  ok: 0,
-  err: 0,
-  streak: 0
+
 };
 
 const shuffle = (arr) => {
@@ -60,9 +58,7 @@ const renderWordHtml = (item, filled = null, status = '') => {
 };
 
 const updateSessionUi = () => {
-  document.getElementById('okCount').textContent = state.ok;
-  document.getElementById('errCount').textContent = state.err;
-  document.getElementById('streakCount').textContent = state.streak;
+
 };
 
 const clearFeedback = () => {
@@ -189,14 +185,10 @@ const checkChoice = (val) => {
   state.results.push({ item, chosen: val, isCorrect });
 
   if (isCorrect) {
-    state.ok += 1;
-    state.streak += 1;
     PortalCore.recordResult(APP_ID, true);
     fb.className = 'feedback show ok';
     fb.textContent = `Správně! Píše se „${fullWord}“.`;
   } else {
-    state.err += 1;
-    state.streak = 0;
     PortalCore.recordResult(APP_ID, false);
     fb.className = 'feedback show err';
     fb.textContent = `Chyba. Správně se píše „${fullWord}“. ${item.hint}`;
@@ -258,6 +250,13 @@ document.addEventListener('keydown', (e) => {
 });
 
 const PAGE_CHANGELOG = [
+  {
+    version: 'v1.10.6',
+    date: '2026-12-23',
+    changes: [
+      'Odstraněny ukazatele Správně, Chyby a Série ze záhlaví cvičení.'
+    ]
+  },
   {
     version: 'v1.10.5',
     date: '2026-12-22',
